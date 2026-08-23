@@ -15,6 +15,8 @@ to open a chat, copy a mission ID, or keep a browser session alive.
 
 Live dashboard: **https://proofrunner-u4sdedturq-uc.a.run.app/**
 
+Standalone source: **https://github.com/Yesol-Pilot/neomux-proofrunner**
+
 Verified from real GitHub branch-creation push webhooks:
 
 - [READY → GitHub success](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=2b58c300-48aa-5887-8727-11e1918d83b2)

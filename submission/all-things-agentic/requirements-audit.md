@@ -5,21 +5,21 @@ checked August 23, 2026.
 
 ## Stage One — pass/fail
 
-| Requirement                           | Current evidence                                                                                | Status      |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------- |
-| Newly created Aug 3–31, 2026          | ProofRunner is isolated from disclosed prior NeoMux work, but has no standalone Git history yet | **Blocked** |
-| Original ownership / employer consent | MIT boundary exists; applicant ownership and employer consent are not documented                | **Blocked** |
-| Gemini 3.5+                           | `GeminiMissionPlanner` uses `gemini-3.5-flash` on Vertex AI                                     | Pass        |
-| Google agent framework                | `@google/genai` is a direct runtime dependency                                                  | Pass        |
-| Google Cloud infrastructure           | Cloud Run, Cloud Tasks, Firestore, Cloud Build, Artifact Registry, Secret Manager               | Pass        |
-| Taskmaster complete workflow          | Real GitHub event → plan → policy → lease → check → commit status                               | Pass        |
-| Working hosted project                | Public `.run.app` dashboard and sanitized receipts                                              | Pass        |
-| English materials                     | README, architecture, Devpost copy, and demo script are English                                 | Pass        |
-| Repository URL                        | Standalone package is ready, but no submitted repository URL exists                             | **Blocked** |
-| Spin-up instructions                  | Standalone README and package-local lockfile/Docker context                                     | Pass        |
-| Architecture diagram                  | Mermaid diagram and trust boundaries                                                            | Pass        |
-| Public ≤4-minute YouTube/Vimeo video  | Script exists; recording and upload do not                                                      | **Blocked** |
-| Video shows Google Cloud backend      | Required shot list exists; capture does not                                                     | **Blocked** |
+| Requirement                           | Current evidence                                                                              | Status      |
+| ------------------------------------- | --------------------------------------------------------------------------------------------- | ----------- |
+| Newly created Aug 3–31, 2026          | Public history starts at `3f6db7f4`; complete source is in `dc593ee8`, both during the period | Pass        |
+| Original ownership / employer consent | MIT boundary exists; applicant ownership and employer consent are not documented              | **Blocked** |
+| Gemini 3.5+                           | `GeminiMissionPlanner` uses `gemini-3.5-flash` on Vertex AI                                   | Pass        |
+| Google agent framework                | `@google/genai` is a direct runtime dependency                                                | Pass        |
+| Google Cloud infrastructure           | Cloud Run, Cloud Tasks, Firestore, Cloud Build, Artifact Registry, Secret Manager             | Pass        |
+| Taskmaster complete workflow          | Real GitHub event → plan → policy → lease → check → commit status                             | Pass        |
+| Working hosted project                | Public `.run.app` dashboard and sanitized receipts                                            | Pass        |
+| English materials                     | README, architecture, Devpost copy, and demo script are English                               | Pass        |
+| Repository URL                        | https://github.com/Yesol-Pilot/neomux-proofrunner                                             | Pass        |
+| Spin-up instructions                  | Standalone README and package-local lockfile/Docker context                                   | Pass        |
+| Architecture diagram                  | Mermaid diagram and trust boundaries                                                          | Pass        |
+| Public ≤4-minute YouTube/Vimeo video  | Script exists; recording and upload do not                                                    | **Blocked** |
+| Video shows Google Cloud backend      | Required shot list exists; capture does not                                                   | **Blocked** |
 
 The project is not submission-complete while any Stage One blocker remains.
 
@@ -56,10 +56,9 @@ metrics.
 
 ## Remaining actions in priority order
 
-1. Publish a standalone repository with first commit and history inside the contest period.
-2. Record one continuous real GitHub-event execution and visible Google Cloud proof in ≤4 minutes.
-3. Document applicant ownership, employer consent, and exact prior-work boundary.
-4. Add one honest metric if available: time spent on the manual handoff or one external pilot.
-5. Upload the public video and complete the Devpost fields before August 31, 5:00 PM PT.
-6. Optional bonus only after the core submission: public build article and social post with the
+1. Record one continuous real GitHub-event execution and visible Google Cloud proof in ≤4 minutes.
+2. Document applicant ownership, employer consent, and exact prior-work boundary.
+3. Add one honest metric if available: time spent on the manual handoff or one external pilot.
+4. Upload the public video and complete the Devpost fields before August 31, 5:00 PM PT.
+5. Optional bonus only after the core submission: public build article and social post with the
    required hackathon wording/hashtag.

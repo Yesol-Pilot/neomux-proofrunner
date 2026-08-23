@@ -11,6 +11,8 @@ returns to the originating commit.
 
 Live app: **https://proofrunner-u4sdedturq-uc.a.run.app/**
 
+Source: **https://github.com/Yesol-Pilot/neomux-proofrunner**
+
 ## Why I built it — my friction
 
 While building NeoMux with coding agents across worktrees and terminal sessions, I kept repeating the
@@ -119,8 +121,7 @@ not to pre-existing NeoMux features.
 - [x] Real GitHub READY and BLOCKED writeback
 - [x] Architecture and setup documentation
 - [x] Standalone Docker/Cloud Build boundary
-- [ ] Publish the standalone repository or invite `testing@devpost.com` and
-      `cloudhackathons@google.com`
+- [x] Publish the standalone repository
 - [ ] Record and upload the ≤4-minute English demo
 - [ ] Confirm organizer acceptance of the disclosed prior-work boundary
 - [ ] Submit by August 31, 2026, 5:00 PM PDT

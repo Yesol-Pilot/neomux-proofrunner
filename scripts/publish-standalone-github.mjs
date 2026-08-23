@@ -8,6 +8,7 @@ const repository = required('GITHUB_STANDALONE_REPOSITORY')
 const commitMessage =
   process.env.STANDALONE_COMMIT_MESSAGE ??
   "Launch ProofRunner's contest-period autonomous release auditor"
+const updateExisting = process.env.STANDALONE_UPDATE === '1'
 const excludedPrefixes = ['dist/', 'node_modules/', 'submission/modoo-startup/']
 const excludedFiles = new Set(['.env', '.DS_Store'])
 
@@ -26,20 +27,26 @@ if (!existingRepository) {
     'An autonomous, evidence-backed release auditor built with Gemini 3.5 and Google Cloud'
   ])
 }
-if (gh(['api', `repos/${repository}/git/ref/heads/main`], undefined, true)) {
+const existingRef = gh(['api', `repos/${repository}/git/ref/heads/main`], undefined, true)
+if (existingRef && !updateExisting) {
   throw new Error(`Repository ${repository} already has a main branch; refusing to rewrite it`)
 }
 
-const readme = await readFile(resolve(packageDirectory, 'README.md'))
-const bootstrap = gh(
-  ['api', `repos/${repository}/contents/README.md`, '-X', 'PUT', '--input', '-'],
-  JSON.stringify({
-    message: 'Establish the ProofRunner contest-period repository',
-    content: readme.toString('base64'),
-    branch: 'main'
-  })
-)
-const baseCommit = gh(['api', `repos/${repository}/git/commits/${bootstrap.commit.sha}`])
+let bootstrapCommit
+if (!existingRef) {
+  const readme = await readFile(resolve(packageDirectory, 'README.md'))
+  const bootstrap = gh(
+    ['api', `repos/${repository}/contents/README.md`, '-X', 'PUT', '--input', '-'],
+    JSON.stringify({
+      message: 'Establish the ProofRunner contest-period repository',
+      content: readme.toString('base64'),
+      branch: 'main'
+    })
+  )
+  bootstrapCommit = bootstrap.commit.sha
+}
+const parentCommit = existingRef?.object.sha ?? bootstrapCommit
+const baseCommit = gh(['api', `repos/${repository}/git/commits/${parentCommit}`])
 
 const files = await repositoryFiles(packageDirectory)
 const tree = []
@@ -87,7 +94,7 @@ console.log(
   JSON.stringify(
     {
       repository: `https://github.com/${repository}`,
-      bootstrapCommit: baseCommit.sha,
+      ...(bootstrapCommit ? { bootstrapCommit } : {}),
       commit: commit.sha,
       files: files.length
     },

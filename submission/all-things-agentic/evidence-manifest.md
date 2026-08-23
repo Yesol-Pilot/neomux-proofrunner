@@ -4,6 +4,9 @@
 
 - App: https://proofrunner-u4sdedturq-uc.a.run.app/
 - Health: https://proofrunner-u4sdedturq-uc.a.run.app/health
+- Source: https://github.com/Yesol-Pilot/neomux-proofrunner
+- Contest-period bootstrap commit: `3f6db7f43b04f0afc69721026d409c57eed2b8cf`
+- Initial complete-source commit: `dc593ee86150a51b0b673440c56076cab79bdf42`
 - Cloud Build: `f8da0375-a14c-4355-93a5-f908b112058e`
 - Image revision deployed with policy update: `proofrunner-00020-dzd`
 
