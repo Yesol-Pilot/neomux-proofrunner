@@ -24,6 +24,7 @@ if (existsSync(outputPath)) {
   throw new Error(`Refusing to overwrite existing capture: ${outputPath}`)
 }
 requireCommand('ffmpeg', ['-version'])
+requireCommand('ffprobe', ['-version'])
 mkdirSync(dirname(outputPath), { recursive: true })
 
 const ffmpegArguments = [
@@ -95,6 +96,7 @@ if (!recordOnly) {
   await new Promise((resolve) => recorder.once('exit', resolve))
 }
 await stopRecorder('capture sequence complete')
+validateCapture()
 
 if (workflowExitCode !== 0) {
   throw new Error(`Live proof workflow exited with code ${workflowExitCode}`)
@@ -147,6 +149,26 @@ function requireCommand(command, arguments_) {
   if (result.status !== 0) {
     throw new Error(`${command} is required for automated capture`)
   }
+}
+
+function validateCapture() {
+  const result = spawnSync(
+    'ffprobe',
+    ['-v', 'error', '-show_entries', 'format=duration', '-of', 'json', outputPath],
+    {
+      cwd: packageDirectory,
+      encoding: 'utf8',
+      windowsHide: true
+    }
+  )
+  if (result.status !== 0) {
+    throw new Error('ffprobe could not validate the recorded video')
+  }
+  const duration = Number.parseFloat(JSON.parse(result.stdout).format?.duration)
+  if (!Number.isFinite(duration) || duration <= 1 || duration > 240) {
+    throw new Error(`Recorded duration is invalid: ${duration}`)
+  }
+  console.log(`Validated capture duration: ${duration.toFixed(2)}s`)
 }
 
 function delay(milliseconds) {

@@ -70,6 +70,7 @@ overwrites an existing video.
 ## Post-capture verification
 
 - Confirm the final video is ≤4:00, public on YouTube/Vimeo, and has English narration/captions.
+- Upload `demo-captions.srt`, then watch once with captions enabled to verify timing and names.
 - Confirm temporary `proofrunner-ready` / `proofrunner-blocked` branches and demo hook are absent.
 - Confirm every URL shown remains public through October 1, 2026.
 - Watch once with audio off: the visible state changes alone should prove execution.

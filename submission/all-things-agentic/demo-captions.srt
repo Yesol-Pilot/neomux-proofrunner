@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:20,000
+Coding agents produce claims. Release teams need evidence.
+ProofRunner audits other agents and writes the verdict back to the exact commit.
+
+2
+00:00:20,000 --> 00:00:45,000
+A signed repository event starts the workflow. Gemini 3.5 Flash creates the audit DAG,
+while deterministic policy authorizes roles, dependencies, and risk.
+
+3
+00:00:45,000 --> 00:01:15,000
+This is a real GitHub push webhook, HMAC-verified by Cloud Run.
+No one pastes a commit, creates a mission, or copies an ID.
+
+4
+00:01:15,000 --> 00:01:55,000
+Gemini decomposes the release audit into evidence-aware steps.
+Zod and policy reject invalid DAGs, unknown agents, and unsupported capabilities.
+
+5
+00:01:55,000 --> 00:02:35,000
+The daemon leases approved work, verifies the exact SHA in a clean checkout,
+and executes an exact command allowlist. Heartbeats and bounded retries recover failures.
+
+6
+00:02:35,000 --> 00:03:05,000
+READY exists only when every approved command has matching zero-exit evidence.
+The public receipt retains hashes and exit codes while removing sensitive output.
+
+7
+00:03:05,000 --> 00:03:35,000
+A failed check is useful work: the audit completes with a BLOCKED verdict.
+Infrastructure failure is tracked separately and cannot retry forever.
+
+8
+00:03:35,000 --> 00:03:58,000
+Cloud Run, Cloud Tasks, Vertex AI, Firestore, and Cloud Build form one durable workflow:
+this commit, these checks, and this evidence, without waiting for a human session.
