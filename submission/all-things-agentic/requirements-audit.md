@@ -8,7 +8,7 @@ checked August 23, 2026.
 | Requirement                           | Current evidence                                                                              | Status      |
 | ------------------------------------- | --------------------------------------------------------------------------------------------- | ----------- |
 | Newly created Aug 3–31, 2026          | Public history starts at `3f6db7f4`; complete source is in `dc593ee8`, both during the period | Pass        |
-| Original ownership / employer consent | MIT boundary exists; applicant ownership and employer consent are not documented              | **Blocked** |
+| Original ownership / employer consent | Exact prior-work boundary is public; applicant must retain a signed personal/employer attestation | **Blocked** |
 | Gemini 3.5+                           | `GeminiMissionPlanner` uses `gemini-3.5-flash` on Vertex AI                                   | Pass        |
 | Google agent framework                | `@google/genai` is a direct runtime dependency                                                | Pass        |
 | Google Cloud infrastructure           | Cloud Run, Cloud Tasks, Firestore, Cloud Build, Artifact Registry, Secret Manager             | Pass        |
@@ -34,7 +34,7 @@ technical demos: immediate problem clarity, undeniable live action, architectura
 | ------------------------------------- | -----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------: |
 | Innovation & Operational Utility      |     40 | Personal BYOF release handoff; agent audits other agents; zero-touch real GitHub workflow; READY and BLOCKED close the loop                                         |                                  34–37 |
 | Architectural Discipline & Tech Stack |     30 | Signed intake, idempotency, Cloud Tasks, Firestore transactions, deterministic policy, leases/heartbeats/retry, host/cloud credential split, GitHub/GitLab adapters |                                  27–29 |
-| Demo & Production Readiness           |     30 | Live app and public receipts are strong; no final video or standalone repo URL yet                                                                                  | 14–18 now; 26–29 after capture/publish |
+| Demo & Production Readiness           |     30 | Live app, public receipts, and standalone repository are strong; final public video is still missing                                                               | 18–22 now; 26–29 after capture/upload  |
 
 **Current artifact score potential:** roughly 75–84/100, but Stage One blockers make submission
 unsafe today.
@@ -57,7 +57,7 @@ metrics.
 ## Remaining actions in priority order
 
 1. Record one continuous real GitHub-event execution and visible Google Cloud proof in ≤4 minutes.
-2. Document applicant ownership, employer consent, and exact prior-work boundary.
+2. Complete and retain the applicant ownership/employer-consent attestation.
 3. Add one honest metric if available: time spent on the manual handoff or one external pilot.
 4. Upload the public video and complete the Devpost fields before August 31, 5:00 PM PT.
 5. Optional bonus only after the core submission: public build article and social post with the

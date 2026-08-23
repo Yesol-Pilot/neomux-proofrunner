@@ -38,6 +38,23 @@ pnpm prove:live
 Do not set `PROOFRUNNER_SYNTHETIC_WEBHOOK` during the recorded demo. That mode is only a local
 integration fallback and must never be presented as a provider-originated event.
 
+## Automated Windows capture
+
+FFmpeg is used directly so capture does not depend on OBS configuration. The recorder enforces a
+239-second ceiling, starts the real provider workflow after an eight-second pre-roll, preserves a
+12-second cloud-proof outro, and writes an H.264 MP4 under `demo-captures/`.
+
+```powershell
+$env:PROOFRUNNER_DEMO_AUDIO_DEVICE = "MICROPHONE_NAME"
+$env:PROOFRUNNER_DEMO_SECONDS = "235"
+pnpm record:demo
+```
+
+List Windows recording devices with
+`ffmpeg -hide_banner -list_devices true -f dshow -i dummy`. Omit the audio variable only when
+recording narration separately. The capture script refuses synthetic webhook mode and never
+overwrites an existing video.
+
 ## Recording sequence
 
 1. Start recording on the problem slide, not a terminal.

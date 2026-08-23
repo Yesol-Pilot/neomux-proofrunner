@@ -1,0 +1,154 @@
+import { spawn, spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const packageDirectory = fileURLToPath(new URL('../', import.meta.url))
+const durationSeconds = boundedInteger('PROOFRUNNER_DEMO_SECONDS', 235, 60, 239)
+const preRollSeconds = boundedInteger('PROOFRUNNER_DEMO_PREROLL_SECONDS', 8, 0, 30)
+const postRollSeconds = boundedInteger('PROOFRUNNER_DEMO_POSTROLL_SECONDS', 12, 0, 30)
+const audioDevice = process.env.PROOFRUNNER_DEMO_AUDIO_DEVICE?.trim()
+const recordOnly = process.env.PROOFRUNNER_DEMO_RECORD_ONLY === '1'
+const timestamp = new Date().toISOString().replaceAll(':', '-').replaceAll('.', '-')
+const outputPath =
+  process.env.PROOFRUNNER_DEMO_OUTPUT ??
+  join(packageDirectory, 'demo-captures', `proofrunner-demo-${timestamp}.mp4`)
+
+if (process.platform !== 'win32') {
+  throw new Error('Automated demo capture currently supports Windows only')
+}
+if (process.env.PROOFRUNNER_SYNTHETIC_WEBHOOK === '1') {
+  throw new Error('Recorded demos must use a real provider-originated webhook')
+}
+if (existsSync(outputPath)) {
+  throw new Error(`Refusing to overwrite existing capture: ${outputPath}`)
+}
+requireCommand('ffmpeg', ['-version'])
+mkdirSync(dirname(outputPath), { recursive: true })
+
+const ffmpegArguments = [
+  '-hide_banner',
+  '-y',
+  '-thread_queue_size',
+  '1024',
+  '-f',
+  'gdigrab',
+  '-framerate',
+  '30',
+  '-draw_mouse',
+  '1',
+  '-i',
+  'desktop'
+]
+if (audioDevice) {
+  ffmpegArguments.push('-thread_queue_size', '1024', '-f', 'dshow', '-i', `audio=${audioDevice}`)
+}
+ffmpegArguments.push(
+  '-c:v',
+  'libx264',
+  '-preset',
+  'veryfast',
+  '-crf',
+  '20',
+  '-pix_fmt',
+  'yuv420p',
+  ...(audioDevice ? ['-c:a', 'aac', '-b:a', '160k'] : []),
+  '-movflags',
+  '+faststart',
+  outputPath
+)
+
+console.log(`Recording desktop to ${outputPath}`)
+console.log(
+  audioDevice
+    ? `Capturing narration from "${audioDevice}"`
+    : 'No audio device configured; set PROOFRUNNER_DEMO_AUDIO_DEVICE for live narration'
+)
+const recorder = spawn('ffmpeg', ffmpegArguments, {
+  cwd: packageDirectory,
+  stdio: ['pipe', 'inherit', 'inherit'],
+  windowsHide: true
+})
+let stopping = false
+let workflowExitCode = 0
+const maximumTimer = setTimeout(
+  () => void stopRecorder('maximum duration reached'),
+  durationSeconds * 1_000
+)
+
+process.once('SIGINT', () => void stopRecorder('operator stopped capture'))
+process.once('SIGTERM', () => void stopRecorder('capture terminated'))
+
+await delay(1_500)
+if (recorder.exitCode !== null) {
+  throw new Error(`FFmpeg exited before capture started with code ${recorder.exitCode}`)
+}
+
+console.log(`Pre-roll: ${preRollSeconds}s. Show the problem and architecture slide now.`)
+await delay(preRollSeconds * 1_000)
+if (!recordOnly) {
+  workflowExitCode = await runLiveWorkflow()
+  console.log(`Post-roll: ${postRollSeconds}s. Show cloud proof and the end card now.`)
+  await delay(postRollSeconds * 1_000)
+} else {
+  console.log('Record-only mode is active; press Ctrl+C when the visual walkthrough is complete.')
+  await new Promise((resolve) => recorder.once('exit', resolve))
+}
+await stopRecorder('capture sequence complete')
+
+if (workflowExitCode !== 0) {
+  throw new Error(`Live proof workflow exited with code ${workflowExitCode}`)
+}
+
+function runLiveWorkflow() {
+  return new Promise((resolve, reject) => {
+    const command = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
+    const workflow = spawn(command, ['prove:live'], {
+      cwd: packageDirectory,
+      env: process.env,
+      stdio: 'inherit',
+      windowsHide: false
+    })
+    workflow.once('error', reject)
+    workflow.once('exit', (code) => resolve(code ?? 1))
+  })
+}
+
+async function stopRecorder(reason) {
+  if (stopping) {
+    return
+  }
+  stopping = true
+  clearTimeout(maximumTimer)
+  console.log(`Stopping recorder: ${reason}`)
+  if (recorder.exitCode === null) {
+    recorder.stdin.write('q')
+    const forcedStop = setTimeout(() => recorder.kill(), 10_000)
+    await new Promise((resolve) => recorder.once('exit', resolve))
+    clearTimeout(forcedStop)
+  }
+  console.log(`Capture saved: ${outputPath}`)
+}
+
+function boundedInteger(name, fallback, minimum, maximum) {
+  const value = Number.parseInt(process.env[name] ?? `${fallback}`, 10)
+  if (!Number.isInteger(value) || value < minimum || value > maximum) {
+    throw new Error(`${name} must be an integer from ${minimum} to ${maximum}`)
+  }
+  return value
+}
+
+function requireCommand(command, arguments_) {
+  const result = spawnSync(command, arguments_, {
+    cwd: packageDirectory,
+    encoding: 'utf8',
+    windowsHide: true
+  })
+  if (result.status !== 0) {
+    throw new Error(`${command} is required for automated capture`)
+  }
+}
+
+function delay(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds))
+}

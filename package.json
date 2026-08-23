@@ -14,6 +14,7 @@
     "lint": "oxlint src test scripts",
     "prove:live": "node scripts/prove-unattended-provider-workflow.mjs",
     "publish:standalone": "node scripts/publish-standalone-github.mjs",
+    "record:demo": "node scripts/record-demo-windows.mjs",
     "start": "node dist/server.js",
     "test": "vitest run"
   },

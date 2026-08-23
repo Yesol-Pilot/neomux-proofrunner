@@ -123,5 +123,5 @@ not to pre-existing NeoMux features.
 - [x] Standalone Docker/Cloud Build boundary
 - [x] Publish the standalone repository
 - [ ] Record and upload the ≤4-minute English demo
-- [ ] Confirm organizer acceptance of the disclosed prior-work boundary
+- [ ] Complete and privately retain `eligibility-attestation.md`
 - [ ] Submit by August 31, 2026, 5:00 PM PDT
