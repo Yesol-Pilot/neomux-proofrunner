@@ -27,7 +27,7 @@ submitting. A checked technical artifact cannot substitute for a personal eligib
 | Google agent framework | Direct `@google/genai` runtime dependency | Pass |
 | Google Cloud infrastructure | Cloud Run, Cloud Tasks, Firestore, Cloud Build, Artifact Registry, Secret Manager | Pass |
 | Taskmaster intercepts and completes a background workflow without humans | Real GitHub push → mission → Gemini → policy → lease → checks → status receipts | Pass |
-| Runs consistently as depicted | 24 tests, build, lint, format, live READY/BLOCKED receipts | Pass |
+| Runs consistently as depicted | 25 tests, build, lint, format, live READY/BLOCKED receipts | Pass |
 | Newly created during submission period | Public bootstrap and complete-source commits dated August 23 | Pass |
 | All pre-existing work disclosed | README, architecture, demo, and Devpost copy separate NeoMux from ProofRunner | Pass |
 | Original ownership and employer authorization | Public boundary plus unsigned private attestation template | **Blocked** |

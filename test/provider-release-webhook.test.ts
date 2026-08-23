@@ -2,7 +2,12 @@ import { createHmac } from 'node:crypto'
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { githubWebhookMission, gitlabWebhookMission } from '../src/provider-release-webhook.js'
+import {
+  githubWebhookMission,
+  gitlabWebhookMission,
+  WebhookAuthenticationError,
+  WebhookRequestError
+} from '../src/provider-release-webhook.js'
 import type { RepositoryAuditPolicy } from '../src/repository-audit-policy.js'
 
 const policy: RepositoryAuditPolicy = {
@@ -66,6 +71,25 @@ describe('provider release webhooks', () => {
         [policy]
       )
     ).toThrow('authentication failed')
+  })
+
+  it('classifies missing authentication separately from malformed signed input', () => {
+    vi.stubEnv('GITHUB_WEBHOOK_SECRET', 'github-secret')
+    expect(() => githubWebhookMission({}, Buffer.from('{}'), [policy])).toThrow(
+      WebhookAuthenticationError
+    )
+    const malformedBody = Buffer.from('{')
+    expect(() =>
+      githubWebhookMission(
+        {
+          'x-github-delivery': 'delivery-1',
+          'x-github-event': 'push',
+          'x-hub-signature-256': signature(malformedBody, 'github-secret')
+        },
+        malformedBody,
+        [policy]
+      )
+    ).toThrow(WebhookRequestError)
   })
 
   it('supports GitLab push hooks with the same mission contract', () => {

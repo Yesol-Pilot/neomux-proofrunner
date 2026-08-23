@@ -7,7 +7,12 @@ import { GeminiMissionPlanner } from './gemini-mission-planner.js'
 import { MissionCoordinator } from './mission-coordinator.js'
 import { FirestoreMissionReceiptStore, MemoryMissionReceiptStore } from './mission-receipt-store.js'
 import { CloudTasksMissionWorkQueue, type MissionWorkQueue } from './mission-work-queue.js'
-import { githubWebhookMission, gitlabWebhookMission } from './provider-release-webhook.js'
+import {
+  githubWebhookMission,
+  gitlabWebhookMission,
+  WebhookAuthenticationError,
+  WebhookRequestError
+} from './provider-release-webhook.js'
 import { publicMissionReceipt } from './public-mission-receipt.js'
 import { configuredRepositoryAuditPolicies } from './repository-audit-policy.js'
 
@@ -236,6 +241,12 @@ function sendHtml(response: ServerResponse, body: string): void {
 }
 
 function statusForError(error: unknown): number {
+  if (error instanceof WebhookAuthenticationError) {
+    return 401
+  }
+  if (error instanceof WebhookRequestError) {
+    return 400
+  }
   const message = errorMessage(error)
   if (message.includes('not found')) {
     return 404

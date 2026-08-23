@@ -63,7 +63,7 @@ steps** unless deterministic policy identifies a high-risk action.
   23 tests pass, the approved blocker fixture exits 1, and GitHub receives `failure`.
 - Both target commit `bba064fafd204956fa4a7f7b2f52033c887525b0`.
 - GitHub contexts `proofrunner/live-ready` and `proofrunner/live-blocked` link back to those receipts.
-- Eight test files / 24 tests, TypeScript build, Oxlint, and Oxfmt pass locally.
+- Eight test files / 25 tests, TypeScript build, Oxlint, and Oxfmt pass locally.
 - Mission creation to recorded GitHub writeback took 12.36 seconds for READY and 14.52 seconds for
   BLOCKED. These are transparent live-run measurements, not a customer time-saving benchmark.
 

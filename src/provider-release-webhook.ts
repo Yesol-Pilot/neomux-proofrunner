@@ -47,6 +47,10 @@ const acceptedPullRequestActions = new Set([
 ])
 const acceptedMergeRequestActions = new Set(['open', 'reopen', 'update'])
 
+export class WebhookAuthenticationError extends Error {}
+
+export class WebhookRequestError extends Error {}
+
 export function githubWebhookMission(
   headers: Record<string, string | string[] | undefined>,
   body: Buffer,
@@ -55,7 +59,7 @@ export function githubWebhookMission(
   verifyGithubSignature(headers['x-hub-signature-256'], body)
   const eventId = requiredHeader(headers['x-github-delivery'], 'X-GitHub-Delivery')
   const event = requiredHeader(headers['x-github-event'], 'X-GitHub-Event')
-  const payload = githubPayloadSchema.parse(JSON.parse(body.toString('utf8')))
+  const payload = githubPayloadSchema.parse(parseWebhookBody(body))
 
   if (event === 'pull_request') {
     if (
@@ -119,7 +123,7 @@ export function gitlabWebhookMission(
   verifyGitlabToken(headers['x-gitlab-token'])
   const eventId = requiredHeader(headers['x-gitlab-event-uuid'], 'X-Gitlab-Event-UUID')
   const event = requiredHeader(headers['x-gitlab-event'], 'X-Gitlab-Event')
-  const payload = gitlabPayloadSchema.parse(JSON.parse(body.toString('utf8')))
+  const payload = gitlabPayloadSchema.parse(parseWebhookBody(body))
   const projectPath = payload.project.path_with_namespace
 
   if (event === 'Merge Request Hook') {
@@ -189,26 +193,39 @@ function missionRequest(
 
 function verifyGithubSignature(value: string | string[] | undefined, body: Buffer): void {
   const expectedSecret = requiredEnvironmentValue('GITHUB_WEBHOOK_SECRET')
-  const supplied = requiredHeader(value, 'X-Hub-Signature-256')
+  const supplied = singleHeader(value)
   const expected = `sha256=${createHmac('sha256', expectedSecret).update(body).digest('hex')}`
-  if (!safeEqual(supplied, expected)) {
-    throw new Error('GitHub webhook authentication failed')
+  if (!supplied || !safeEqual(supplied, expected)) {
+    throw new WebhookAuthenticationError('GitHub webhook authentication failed')
   }
 }
 
 function verifyGitlabToken(value: string | string[] | undefined): void {
   const expected = requiredEnvironmentValue('GITLAB_WEBHOOK_SECRET')
-  const supplied = requiredHeader(value, 'X-Gitlab-Token')
-  if (!safeEqual(supplied, expected)) {
-    throw new Error('GitLab webhook authentication failed')
+  const supplied = singleHeader(value)
+  if (!supplied || !safeEqual(supplied, expected)) {
+    throw new WebhookAuthenticationError('GitLab webhook authentication failed')
   }
 }
 
 function requiredHeader(value: string | string[] | undefined, name: string): string {
-  if (typeof value !== 'string' || !value) {
-    throw new Error(`${name} header is required`)
+  const header = singleHeader(value)
+  if (!header) {
+    throw new WebhookRequestError(`${name} header is required`)
   }
-  return value
+  return header
+}
+
+function singleHeader(value: string | string[] | undefined): string | undefined {
+  return typeof value === 'string' && value ? value : undefined
+}
+
+function parseWebhookBody(body: Buffer): unknown {
+  try {
+    return JSON.parse(body.toString('utf8'))
+  } catch {
+    throw new WebhookRequestError('Webhook body must be valid JSON')
+  }
 }
 
 function safeEqual(left: string, right: string): boolean {
