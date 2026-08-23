@@ -41,12 +41,12 @@ integration fallback and must never be presented as a provider-originated event.
 ## Automated Windows capture
 
 FFmpeg is used directly so capture does not depend on OBS configuration. The recorder enforces a
-239-second ceiling, starts the real provider workflow after an eight-second pre-roll, preserves a
-12-second cloud-proof outro, and writes an H.264 MP4 under `demo-captures/`.
+239-second ceiling, starts the real provider workflow after a five-second pre-roll, preserves an
+eight-second cloud-proof outro, and writes an H.264 MP4 under `demo-captures/`.
 
 ```powershell
 $env:PROOFRUNNER_DEMO_AUDIO_DEVICE = "MICROPHONE_NAME"
-$env:PROOFRUNNER_DEMO_SECONDS = "235"
+$env:PROOFRUNNER_DEMO_SECONDS = "239"
 pnpm record:demo
 ```
 
@@ -62,7 +62,8 @@ overwrites an existing video.
 3. Run the command and immediately move to GitHub webhook delivery.
 4. Show one continuous chain of changing evidence: delivery `202`, Firestore state, host lease,
    command logs, GitHub status, public receipt.
-5. Cut waiting time only. Keep identifiers consistent so the edit cannot look like a mocked flow.
+5. Keep the event-to-verdict execution continuous and unedited. If it exceeds the limit, optimize
+   the demo policy or preflight rather than cutting the proof.
 6. Use the existing full release-check READY and BLOCKED receipts as backup tabs.
 7. End at 3:50 with live URL, repository URL, and Taskmaster label.
 

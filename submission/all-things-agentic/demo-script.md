@@ -55,8 +55,8 @@ READY receipt.
 
 ## 3:05–3:35 — BLOCKED is useful work
 
-Visual: create `proofrunner-blocked`; accelerate the wait; GitHub context turns red. Open the
-BLOCKED receipt and highlight exit code 1.
+Visual: the same uninterrupted script creates `proofrunner-blocked`; GitHub context turns red. Open
+the BLOCKED receipt and highlight exit code 1.
 
 > A failed check is not a failed agent mission. It is a successful audit with a BLOCKED verdict.
 > Infrastructure failure is different: leases expire, retry up to three times, then end visibly as
@@ -81,4 +81,4 @@ End card: live URL, repository URL, Taskmaster track.
 - [ ] READY and BLOCKED GitHub statuses link to public receipts
 - [ ] Prior NeoMux work and contest-period ProofRunner work visibly separated
 - [ ] No token, secret value, email address, local user path, or private output
-- [ ] Keep waits cut, but do not pre-render or fake state changes
+- [ ] Keep event-to-verdict execution continuous and unedited

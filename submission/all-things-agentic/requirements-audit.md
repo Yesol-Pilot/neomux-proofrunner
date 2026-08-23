@@ -1,7 +1,51 @@
 # Official requirements and winner-readiness audit
 
 Source of truth: [official Devpost rules](https://allthingsagentichackathon.devpost.com/rules),
-checked August 23, 2026.
+checked August 24, 2026.
+
+## Eligibility and entry audit
+
+`Applicant action` means the repository cannot prove the fact; the applicant must verify it before
+submitting. A checked technical artifact cannot substitute for a personal eligibility attestation.
+
+| Official requirement | Authoritative evidence | Status |
+| --- | --- | --- |
+| Age of majority; permitted residence; no sanctions/export restriction | Private `eligibility-attestation.md` checklist | **Applicant action** |
+| Not affiliated with a contest entity, government agency, or disqualifying conflict | Private eligibility checklist | **Applicant action** |
+| Employer knows and consents if entry is within employment scope | Private written approval reference in eligibility checklist | **Applicant action** |
+| Internet access as of August 3 | Live deployment and contest-period GitHub commits | Pass |
+| Devpost account, contest registration, and acceptance of binding rules | Devpost account/submission page | **Applicant action** |
+| Submit during Aug 3, 9:00 AM–Aug 31, 5:00 PM PT | Contest-period commits exist; final Devpost submission does not | **Blocked** |
+| Individual/team identity and representative are complete | Devpost team fields | **Applicant action** |
+| No prohibited sponsor financial/preferential support | Private eligibility checklist | **Applicant action** |
+
+## Project and submission audit
+
+| Official requirement | Current evidence | Status |
+| --- | --- | --- |
+| Gemini 3.5+ through Gemini API or Vertex AI | `GeminiMissionPlanner`; deployed `gemini-3.5-flash` policy | Pass |
+| Google agent framework | Direct `@google/genai` runtime dependency | Pass |
+| Google Cloud infrastructure | Cloud Run, Cloud Tasks, Firestore, Cloud Build, Artifact Registry, Secret Manager | Pass |
+| Taskmaster intercepts and completes a background workflow without humans | Real GitHub push → mission → Gemini → policy → lease → checks → status receipts | Pass |
+| Runs consistently as depicted | 23 tests, build, lint, format, live READY/BLOCKED receipts | Pass |
+| Newly created during submission period | Public bootstrap and complete-source commits dated August 23 | Pass |
+| All pre-existing work disclosed | README, architecture, demo, and Devpost copy separate NeoMux from ProofRunner | Pass |
+| Original ownership and employer authorization | Public boundary plus unsigned private attestation template | **Blocked** |
+| Third-party APIs/data used under applicable terms | MIT license and notices exist; applicant must confirm account/API authorization | **Applicant action** |
+| Free judge access through October 1 | Public repository, `.run.app`, and sanitized receipts; retention must be monitored | Pass |
+| English application and materials | English README, UI, setup, architecture, Devpost copy, and script | Pass |
+| Unique from any other entrant submission | No duplicate is documented; applicant must confirm Devpost portfolio | **Applicant action** |
+| Complete English project description | `devpost-submission.md` covers features, stack, data, challenges, and learnings | Pass |
+| Repository URL | Public `Yesol-Pilot/neomux-proofrunner` | Pass |
+| Reproducible spin-up instructions | Standalone README, lockfile, Dockerfile, Cloud Build, deploy script | Pass |
+| Architecture diagram | Mermaid system and trust-boundary diagram | Pass |
+| Public YouTube/Vimeo demo | No uploaded video URL | **Blocked** |
+| Demo explains problem, value, and live action | Timed English script and automated real-workflow recorder exist | Pending capture |
+| Demo visibly proves Google Cloud backend | Cloud Run/Tasks/Vertex/Firestore/Build shot list exists | Pending capture |
+| Demo is no longer than four minutes | Recorder hard-caps capture at 239 seconds | Pending capture |
+| Demo is English or subtitled | English narration/caption script exists | Pending capture |
+| Video/content complies with legal, safety, trademark, and advertising restrictions | Capture checklist removes private material; applicant must review final render | **Applicant action** |
+| Required Devpost fields and Taskmaster category selected | Draft exists; submission form is not complete | **Blocked** |
 
 ## Stage One — pass/fail
 
