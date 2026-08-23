@@ -73,6 +73,8 @@ There are no winners from this event yet; claims about “matching prior winners
 The official page currently shows more than 7,000 participants and only one $20,000 Taskmaster
 winner, so the correct comparator is the published rubric and the standard visible traits of strong
 technical demos: immediate problem clarity, undeniable live action, architectural depth, and polish.
+`winner-comparison.md` separately compares ProofRunner with officially announced 2025–2026 Google
+Cloud agent-hackathon winners.
 
 | Criterion                             | Weight | Evidence now                                                                                                                                                        |                        Honest estimate |
 | ------------------------------------- | -----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------: |
