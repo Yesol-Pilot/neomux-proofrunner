@@ -1,0 +1,44 @@
+# Judge evidence manifest
+
+## Hosted system
+
+- App: https://proofrunner-u4sdedturq-uc.a.run.app/
+- Health: https://proofrunner-u4sdedturq-uc.a.run.app/health
+- Cloud Build: `f8da0375-a14c-4355-93a5-f908b112058e`
+- Image revision deployed with policy update: `proofrunner-00020-dzd`
+
+## Provider-originated workflow
+
+These missions were initiated by actual GitHub branch-creation push webhooks. The temporary hook and
+branches were removed after verification.
+
+| Verdict | Public receipt                                                                                         | GitHub status ID | What it proves                                                             |
+| ------- | ------------------------------------------------------------------------------------------------------ | ---------------: | -------------------------------------------------------------------------- |
+| READY   | [2b58c300…](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=2b58c300-48aa-5887-8727-11e1918d83b2) |    `52739780287` | Real provider delivery, automatic planning/lease, GitHub success writeback |
+| BLOCKED | [4323dd14…](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=4323dd14-9e33-56cc-90e3-d315b53a76a1) |    `52739786626` | Real provider delivery, failure evidence, GitHub failure writeback         |
+
+## Full release-check workflow
+
+These used the same signed webhook endpoint and real GitHub writeback, with a locally signed
+delivery so the richer command policy could be proven without retaining a repository hook.
+
+| Verdict | Public receipt                                                                                         | Evidence                                                                              |
+| ------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| READY   | [3aa4a1c5…](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=3aa4a1c5-3297-5417-8bcc-49ce091f131e) | 23 tests, TypeScript build, and Oxlint all exit 0 with distinct SHA-256 output hashes |
+| BLOCKED | [d9b3c974…](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=d9b3c974-1d99-5d9e-81f8-92e1629e1e70) | 23 tests exit 0; approved blocker fixture exits 1; GitHub receives failure            |
+
+## Local verification
+
+- 8 test files / 23 tests
+- TypeScript build
+- Oxlint
+- Oxfmt check
+- Standalone Docker context: 26 files / 172.2 KiB in the verified Cloud Build
+
+## Claim boundaries
+
+- Public receipts deliberately omit requester, goal, constraints, and output previews.
+- Bearer host identity is not remote attestation.
+- The full-check deliveries above were locally HMAC-signed simulations; only the first pair is
+  described as provider-originated.
+- No customer time-saving, adoption, or accuracy metric is claimed without pilot data.

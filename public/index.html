@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NeoMux ProofRunner</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --background: #0a0a0a;
+        --foreground: #fafafa;
+        --card: #171717;
+        --card-foreground: #fafafa;
+        --primary: #e5e5e5;
+        --primary-foreground: #171717;
+        --secondary: #262626;
+        --secondary-foreground: #fafafa;
+        --muted: #262626;
+        --muted-foreground: #a1a1a1;
+        --accent: #404040;
+        --border: rgb(255 255 255 / 0.07);
+        --input: rgb(255 255 255 / 0.15);
+        --ring: #737373;
+        --radius: 0.625rem;
+        --status-success: #86efac;
+        --destructive: #ff6568;
+        font-family:
+          Geist,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+        color: var(--foreground);
+        background: var(--background);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        letter-spacing: 0.01em;
+      }
+      main {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 48px 0;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        align-items: end;
+        margin-bottom: 28px;
+      }
+      h1 {
+        margin: 4px 0 8px;
+        font-size: clamp(28px, 5vw, 44px);
+        letter-spacing: -0.035em;
+      }
+      h2 {
+        margin: 0 0 18px;
+        font-size: 16px;
+      }
+      p {
+        color: var(--muted-foreground);
+        line-height: 1.55;
+        margin: 0;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(340px, 0.9fr);
+        gap: 16px;
+      }
+      .card {
+        background: var(--card);
+        color: var(--card-foreground);
+        border: 1px solid var(--border);
+        border-radius: calc(var(--radius) * 1.4);
+        padding: 22px;
+      }
+      form {
+        display: grid;
+        gap: 14px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      label {
+        display: grid;
+        gap: 7px;
+        color: var(--muted-foreground);
+        font-size: 12px;
+      }
+      input,
+      textarea,
+      select {
+        width: 100%;
+        color: var(--foreground);
+        background: var(--background);
+        border: 1px solid var(--input);
+        border-radius: calc(var(--radius) * 0.8);
+        padding: 10px 12px;
+        font: inherit;
+        font-size: 13px;
+        outline: none;
+      }
+      input:focus-visible,
+      textarea:focus-visible,
+      button:focus-visible {
+        border-color: var(--ring);
+        box-shadow: 0 0 0 2px var(--ring);
+      }
+      textarea {
+        resize: vertical;
+        min-height: 82px;
+      }
+      button {
+        min-height: 36px;
+        border: 0;
+        border-radius: calc(var(--radius) * 0.8);
+        padding: 0 16px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+      #approve-button {
+        margin-bottom: 16px;
+      }
+      code,
+      pre {
+        font-family: 'Cascadia Code', Consolas, monospace;
+      }
+      .status-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .badge {
+        display: inline-flex;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 4px 9px;
+        background: var(--secondary);
+        color: var(--secondary-foreground);
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .badge[data-verdict='ready'] {
+        color: var(--status-success);
+      }
+      .badge[data-verdict='blocked'],
+      .error {
+        color: var(--destructive);
+      }
+      .timeline {
+        display: grid;
+        gap: 10px;
+        margin: 18px 0;
+      }
+      .event {
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--radius) * 0.8);
+        background: var(--background);
+      }
+      .event strong {
+        display: block;
+        font-size: 13px;
+        margin-bottom: 4px;
+      }
+      .event span {
+        color: var(--muted-foreground);
+        font-size: 12px;
+      }
+      pre {
+        margin: 0;
+        max-height: 310px;
+        overflow: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--muted-foreground);
+        font-size: 11px;
+        line-height: 1.5;
+      }
+      .empty {
+        min-height: 260px;
+        display: grid;
+        place-content: center;
+        text-align: center;
+      }
+      .note {
+        margin-top: 16px;
+        font-size: 12px;
+      }
+      @media (max-width: 800px) {
+        main {
+          padding: 28px 0;
+        }
+        header {
+          display: block;
+        }
+        .grid,
+        .row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">All Things Agentic · Taskmaster</p>
+          <h1>ProofRunner</h1>
+          <p>Release verdicts bound to one commit and real command evidence.</p>
+        </div>
+        <span class="badge">Gemini · Cloud Run · Tasks · Firestore</span>
+      </header>
+      <div class="grid">
+        <section class="card">
+          <h2>Create release audit</h2>
+          <form id="mission-form">
+            <div class="row">
+              <label
+                >API token
+                <input
+                  id="token"
+                  type="password"
+                  autocomplete="off"
+                  placeholder="Not required in LOCAL_DEMO"
+              /></label>
+              <label
+                >Owner token
+                <input
+                  id="owner-token"
+                  type="password"
+                  autocomplete="off"
+                  placeholder="Only for high-risk approval"
+              /></label>
+            </div>
+            <div class="row">
+              <label
+                >Repository label <input id="repository" value="neomux-proofrunner" required
+              /></label>
+              <label>Requester <input id="requester" value="demo@neogenesis.app" required /></label>
+            </div>
+            <label
+              >Full commit SHA
+              <input id="commit" minlength="7" maxlength="64" pattern="[a-f0-9]+" required
+            /></label>
+            <label
+              >Goal
+              <textarea id="goal" required>
+Audit this release candidate and return an evidence-backed READY or BLOCKED verdict.</textarea>
+            </label>
+            <div class="row">
+              <label>Command 1 <input id="command-one" value="pnpm test" required /></label>
+              <label
+                >Evidence type
+                <select id="kind-one">
+                  <option>test</option>
+                  <option>typecheck</option>
+                  <option>lint</option>
+                  <option>build</option>
+                  <option>readback</option>
+                </select>
+              </label>
+            </div>
+            <div class="row">
+              <label>Command 2 <input id="command-two" value="pnpm build" /></label>
+              <label
+                >Evidence type
+                <select id="kind-two">
+                  <option>build</option>
+                  <option>test</option>
+                  <option>typecheck</option>
+                  <option>lint</option>
+                  <option>readback</option>
+                </select>
+              </label>
+            </div>
+            <button id="submit-button" type="submit">Create auditable mission</button>
+          </form>
+          <p class="note">
+            Commands become executable/argument arrays and are run without a shell by the
+            authenticated host.
+          </p>
+        </section>
+        <section class="card" aria-live="polite">
+          <div class="status-head">
+            <h2>Mission receipt</h2>
+            <span id="status" class="badge">Not started</span>
+          </div>
+          <div id="empty" class="empty">
+            <div>
+              <p class="eyebrow">Durable audit trail</p>
+              <p>Create a mission to watch planning, policy, execution, and evidence.</p>
+            </div>
+          </div>
+          <div id="result" hidden>
+            <div id="timeline" class="timeline"></div>
+            <button id="approve-button" type="button" hidden>Approve high-risk plan</button>
+            <pre id="receipt"></pre>
+          </div>
+          <p id="error" class="error" role="alert"></p>
+        </section>
+      </div>
+    </main>
+    <script>
+      const form = document.querySelector('#mission-form')
+      const status = document.querySelector('#status')
+      const receipt = document.querySelector('#receipt')
+      const timeline = document.querySelector('#timeline')
+      const error = document.querySelector('#error')
+      const empty = document.querySelector('#empty')
+      const result = document.querySelector('#result')
+      const submitButton = document.querySelector('#submit-button')
+      const approveButton = document.querySelector('#approve-button')
+      let pollTimer
+      let currentMissionId
+      const linkedMissionId = new URLSearchParams(window.location.search).get('mission')
+      if (linkedMissionId) {
+        currentMissionId = linkedMissionId
+        poll(linkedMissionId, true)
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault()
+        clearTimeout(pollTimer)
+        error.textContent = ''
+        submitButton.disabled = true
+        try {
+          const commands = [
+            command(
+              document.querySelector('#command-one').value,
+              document.querySelector('#kind-one').value
+            ),
+            command(
+              document.querySelector('#command-two').value,
+              document.querySelector('#kind-two').value
+            )
+          ].filter(Boolean)
+          const mission = await api('/v1/missions', {
+            method: 'POST',
+            body: JSON.stringify({
+              repositoryLabel: document.querySelector('#repository').value,
+              requestedBy: document.querySelector('#requester').value,
+              commitSha: document.querySelector('#commit').value,
+              goal: document.querySelector('#goal').value,
+              constraints: [
+                'Never publish or deploy without owner approval',
+                'Use command evidence, not agent self-report'
+              ],
+              verificationCommands: commands
+            })
+          })
+          currentMissionId = mission.id
+          render(mission)
+          poll(mission.id)
+        } catch (caught) {
+          error.textContent = caught.message
+        } finally {
+          submitButton.disabled = false
+        }
+      })
+
+      approveButton.addEventListener('click', async () => {
+        error.textContent = ''
+        approveButton.disabled = true
+        try {
+          const ownerToken = document.querySelector('#owner-token').value
+          const mission = await api(
+            `/v1/missions/${currentMissionId}/approval`,
+            { method: 'POST' },
+            ownerToken
+          )
+          render(mission)
+        } catch (caught) {
+          error.textContent = caught.message
+        } finally {
+          approveButton.disabled = false
+        }
+      })
+
+      function command(value, evidenceKind) {
+        const parts = value.trim().split(/\s+/u)
+        return parts[0] ? { executable: parts[0], args: parts.slice(1), evidenceKind } : null
+      }
+
+      async function poll(id, publicReceipt = false) {
+        try {
+          const mission = await api(
+            publicReceipt ? `/v1/public/missions/${id}` : `/v1/missions/${id}`
+          )
+          render(mission)
+          if (!['completed', 'failed'].includes(mission.status)) {
+            pollTimer = setTimeout(() => poll(id, publicReceipt), 1200)
+          }
+        } catch (caught) {
+          error.textContent = caught.message
+        }
+      }
+
+      async function api(path, options = {}, tokenOverride) {
+        const token = tokenOverride || document.querySelector('#token').value
+        const response = await fetch(path, {
+          ...options,
+          headers: {
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(options.body ? { 'Content-Type': 'application/json' } : {})
+          }
+        })
+        if (!response.ok) throw new Error(`${response.status}: ${await response.text()}`)
+        return response.json()
+      }
+
+      function render(mission) {
+        empty.hidden = true
+        result.hidden = false
+        status.textContent = mission.verdict || mission.status
+        status.dataset.verdict = mission.verdict || ''
+        approveButton.hidden = mission.status !== 'awaiting_approval'
+        const stages = [
+          ['Request persisted', mission.createdAt],
+          ['Gemini plan validated', mission.plan && mission.updatedAt],
+          ['Host claimed commit', mission.claimedAt],
+          ['Evidence verdict recorded', mission.status === 'completed' && mission.updatedAt]
+        ]
+        timeline.innerHTML = stages
+          .filter(([, time]) => time)
+          .map(
+            ([name, time]) =>
+              `<div class="event"><strong>${escapeHtml(name)}</strong><span>${escapeHtml(time)}</span></div>`
+          )
+          .join('')
+        receipt.textContent = JSON.stringify(mission, null, 2)
+      }
+
+      function escapeHtml(value) {
+        const node = document.createElement('span')
+        node.textContent = String(value)
+        return node.innerHTML
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "name": "@neomux/agent-fleet-cloud",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "demo:blocked": "node scripts/demonstrate-blocked-verdict.mjs",
+    "deploy:gcp": "node scripts/deploy-google-cloud.mjs",
+    "dev": "tsx watch src/server.ts",
+    "format:check": "oxfmt --check src test scripts",
+    "host": "tsx src/proofrunner-host.ts",
+    "lint": "oxlint src test scripts",
+    "prove:live": "node scripts/prove-unattended-provider-workflow.mjs",
+    "publish:standalone": "node scripts/publish-standalone-github.mjs",
+    "start": "node dist/server.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "^9.0.0",
+    "@google-cloud/tasks": "^7.0.0",
+    "@google/genai": "^2.17.1",
+    "zod": "~4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^25.9.5",
+    "oxfmt": "^0.64.0",
+    "oxlint": "^1.79.0",
+    "tsx": "^4.23.12",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.5"
+  },
+  "packageManager": "pnpm@10.24.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@google/genai",
+      "esbuild",
+      "protobufjs"
+    ]
+  }
+}
