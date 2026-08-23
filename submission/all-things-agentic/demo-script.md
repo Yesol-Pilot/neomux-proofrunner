@@ -68,7 +68,8 @@ Visual: quick cuts of Cloud Run revision, Cloud Tasks execution, Vertex AI Gemin
 Firestore receipt, and Cloud Build ID `f8da0375-a14c-4355-93a5-f908b112058e`.
 
 > ProofRunner turns one repository event into one reproducible release decision: this commit, these
-> checks, this evidence—without waiting for a human session.
+> checks, this evidence—without waiting for a human session. In the two provider-originated proof
+> runs, GitHub writeback was recorded in 12.36 and 14.52 seconds.
 
 End card: live URL, repository URL, Taskmaster track.
 

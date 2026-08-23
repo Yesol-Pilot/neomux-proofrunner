@@ -36,4 +36,4 @@ Infrastructure failure is tracked separately and cannot retry forever.
 8
 00:03:35,000 --> 00:03:58,000
 Cloud Run, Cloud Tasks, Vertex AI, Firestore, and Cloud Build form one durable workflow:
-this commit, these checks, and this evidence, without waiting for a human session.
+this commit, these checks, and this evidence. Live writeback was recorded in under 15 seconds.

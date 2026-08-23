@@ -20,6 +20,14 @@ branches were removed after verification.
 | READY   | [2b58c300…](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=2b58c300-48aa-5887-8727-11e1918d83b2) |    `52739780287` | Real provider delivery, automatic planning/lease, GitHub success writeback |
 | BLOCKED | [4323dd14…](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=4323dd14-9e33-56cc-90e3-d315b53a76a1) |    `52739786626` | Real provider delivery, failure evidence, GitHub failure writeback         |
 
+Measured from each public receipt's `createdAt` to its recorded provider writeback:
+
+- READY: 12.36 seconds
+- BLOCKED: 14.52 seconds
+
+These are two live-proof latency measurements, not a throughput benchmark or customer time-saving
+claim.
+
 ## Full release-check workflow
 
 These used the same signed webhook endpoint and real GitHub writeback, with a locally signed
