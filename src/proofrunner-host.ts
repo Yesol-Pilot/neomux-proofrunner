@@ -92,8 +92,10 @@ async function executeMission(
     }
     const evidence = []
     for (const command of mission.request.verificationCommands) {
+      await ensureMissionCommit(mission, repositoryPath, false)
       const startedAt = Date.now()
       const result = await runRepositoryCommand(repositoryPath, command.executable, command.args)
+      await ensureMissionCommit(mission, repositoryPath, false)
       evidence.push({
         kind: command.evidenceKind,
         executable: command.executable,

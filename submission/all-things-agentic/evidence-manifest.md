@@ -40,7 +40,7 @@ delivery so the richer command policy could be proven without retaining a reposi
 
 ## Local verification
 
-- 8 test files / 23 tests
+- 8 test files / 24 tests in the latest local verification
 - TypeScript build
 - Oxlint
 - Oxfmt check

@@ -42,7 +42,7 @@ flowchart LR
 4. Provider delivery IDs map to deterministic UUIDs, so webhook retries cannot duplicate work.
 5. Firestore transactions allow one host to lease a mission at a time.
 6. Heartbeats extend live leases; expired leases are reclaimed and stop after three attempts.
-7. Automatic checkout is allowed only in a clean, registered repository path.
+7. Dirty repositories are rejected; clean-tree and exact-SHA state are checked around every command.
 8. Commands are exact executable/argument arrays matched against a host-local allowlist.
 9. Completion requires evidence for every approved command and the exact approved SHA.
 10. Public receipts omit requester, goal, constraints, and output previews.

@@ -39,7 +39,7 @@ repository owner's approved checks?**
    unsafe model risk labels.
 4. Persists the lifecycle in Firestore and continues planning through Cloud Tasks.
 5. Lets a background host atomically lease approved work, heartbeat it, and recover expired leases.
-6. Refuses dirty automatic checkouts, fetches the provider ref, and verifies the exact event SHA.
+6. Rejects dirty checkouts and revalidates the clean tree and exact event SHA around every command.
 7. Runs only host-allowlisted executable/argument arrays without a shell.
 8. Produces READY only when every approved command has matching zero-exit evidence; otherwise it
    produces BLOCKED.
@@ -63,7 +63,7 @@ steps** unless deterministic policy identifies a high-risk action.
   23 tests pass, the approved blocker fixture exits 1, and GitHub receives `failure`.
 - Both target commit `bba064fafd204956fa4a7f7b2f52033c887525b0`.
 - GitHub contexts `proofrunner/live-ready` and `proofrunner/live-blocked` link back to those receipts.
-- Eight test files / 23 tests, TypeScript build, Oxlint, and Oxfmt pass locally.
+- Eight test files / 24 tests, TypeScript build, Oxlint, and Oxfmt pass locally.
 - Mission creation to recorded GitHub writeback took 12.36 seconds for READY and 14.52 seconds for
   BLOCKED. These are transparent live-run measurements, not a customer time-saving benchmark.
 

@@ -11,10 +11,24 @@ const expectedCommit = sampleMissionRequest().commitSha
 
 describe('ProofRunner repository checkout', () => {
   it('keeps manual execution commit-strict', async () => {
-    const runner = vi.fn().mockResolvedValue(result('f'.repeat(40)))
+    const runner = vi
+      .fn()
+      .mockResolvedValueOnce(result('f'.repeat(40)))
+      .mockResolvedValueOnce(result(''))
 
     await expect(ensureMissionCommit(receipt(), '/repo', false, runner)).rejects.toThrow('expected')
-    expect(runner).toHaveBeenCalledTimes(1)
+    expect(runner).toHaveBeenCalledTimes(2)
+  })
+
+  it('refuses a dirty checkout even when it is already at the target commit', async () => {
+    const runner = vi
+      .fn()
+      .mockResolvedValueOnce(result(expectedCommit))
+      .mockResolvedValueOnce(result(' M package.json'))
+
+    await expect(ensureMissionCommit(receipt(), '/repo', false, runner)).rejects.toThrow(
+      'has changes'
+    )
   })
 
   it('refuses to mutate a dirty registered checkout', async () => {
@@ -37,6 +51,7 @@ describe('ProofRunner repository checkout', () => {
       .mockResolvedValueOnce(result('fetched'))
       .mockResolvedValueOnce(result('checked out'))
       .mockResolvedValueOnce(result(expectedCommit))
+      .mockResolvedValueOnce(result(''))
 
     await expect(ensureMissionCommit(receipt(), '/repo', true, runner)).resolves.toBe(
       expectedCommit

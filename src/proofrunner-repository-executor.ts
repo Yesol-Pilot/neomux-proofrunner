@@ -24,16 +24,12 @@ export async function ensureMissionCommit(
   runCommand: RepositoryCommandRunner = runRepositoryCommand
 ): Promise<string> {
   const initialCommit = await currentCommit(repositoryPath, runCommand)
+  await assertCleanRepository(repositoryPath, runCommand)
   if (initialCommit === mission.request.commitSha) {
     return initialCommit
   }
   if (!allowCheckout) {
     throw new Error(`Repository is at ${initialCommit}, expected ${mission.request.commitSha}`)
-  }
-  const status = await runCommand(repositoryPath, 'git', ['status', '--porcelain'])
-  assertSuccessfulGit(status, 'inspect repository changes')
-  if (status.outputPreview.trim()) {
-    throw new Error('Unattended checkout refused because the registered repository has changes')
   }
   const fetchArguments = ['fetch', '--no-tags', 'origin']
   if (mission.request.source?.ref) {
@@ -51,6 +47,7 @@ export async function ensureMissionCommit(
   if (checkedOutCommit !== mission.request.commitSha) {
     throw new Error(`Checked out ${checkedOutCommit}, expected ${mission.request.commitSha}`)
   }
+  await assertCleanRepository(repositoryPath, runCommand)
   return checkedOutCommit
 }
 
@@ -96,6 +93,17 @@ async function currentCommit(
   const result = await runCommand(repositoryPath, 'git', ['rev-parse', 'HEAD'])
   assertSuccessfulGit(result, 'read the current commit')
   return result.outputPreview.trim()
+}
+
+async function assertCleanRepository(
+  repositoryPath: string,
+  runCommand: RepositoryCommandRunner
+): Promise<void> {
+  const status = await runCommand(repositoryPath, 'git', ['status', '--porcelain'])
+  assertSuccessfulGit(status, 'inspect repository changes')
+  if (status.outputPreview.trim()) {
+    throw new Error('Execution refused because the registered repository has changes')
+  }
 }
 
 function assertSuccessfulGit(result: RepositoryCommandResult, operation: string): void {

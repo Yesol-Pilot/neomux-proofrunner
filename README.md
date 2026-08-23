@@ -41,7 +41,8 @@ Routine verification completes unattended.
 - Webhooks require GitHub HMAC-SHA256 or GitLab token verification.
 - Provider delivery IDs become deterministic mission IDs, making retries idempotent.
 - Leases expire and can be reclaimed; three expired attempts end in an explicit failed receipt.
-- A dirty registered checkout is never changed automatically.
+- A dirty registered checkout is rejected even when it already points at the requested SHA.
+- Commit and clean-tree state are revalidated before and after every approved command.
 - Completion is rejected unless every approved command has commit-bound evidence.
 - Full output is hashed locally; stored previews redact repository paths, home paths, and tokens.
 
