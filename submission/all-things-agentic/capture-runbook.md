@@ -53,33 +53,29 @@ integration fallback and must never be presented as a provider-originated event.
 
 ## Automated Windows capture
 
-FFmpeg is used directly so capture does not depend on OBS configuration. The recorder enforces a
-239-second ceiling, starts the real provider workflow after a five-second pre-roll, preserves an
-eight-second cloud-proof outro, and writes an H.264 MP4 under `demo-captures/`.
+Playwright records a privacy-isolated browser stage, then FFmpeg converts it to H.264. No desktop,
+notification, browser profile, token field, or unrelated application can enter the frame. The stage
+switches from architecture to a live-running state and renders READY/BLOCKED cards only after the
+real workflow output confirms both GitHub status writebacks.
 
 ```powershell
-$env:PROOFRUNNER_DEMO_AUDIO_DEVICE = "MICROPHONE_NAME"
 $env:PROOFRUNNER_DEMO_SECONDS = "239"
 pnpm record:demo
 ```
 
-List Windows recording devices with
-`ffmpeg -hide_banner -list_devices true -f dshow -i dummy`. Omit the audio variable only when
-recording narration separately. The capture script refuses synthetic webhook mode and never
-overwrites an existing video. It also refuses a dirty checkout, a repository/target mismatch,
-missing build output, or a GitHub token without `admin:repo_hook`.
+The isolated path intentionally creates silent video; upload the English SRT or use the captioned
+MP4. The script refuses synthetic webhook mode and never overwrites an existing video. It also
+refuses a dirty checkout, a repository/target mismatch, missing build output, or a GitHub token
+without `admin:repo_hook`.
 
 ## Recording sequence
 
-1. Start recording on the problem slide, not a terminal.
-2. Show the architecture for no more than 25 seconds.
-3. Run the command and immediately move to GitHub webhook delivery.
-4. Show one continuous chain of changing evidence: delivery `202`, Firestore state, host lease,
-   command logs, GitHub status, public receipt.
-5. Keep the event-to-verdict execution continuous and unedited. If it exceeds the limit, optimize
-   the demo policy or preflight rather than cutting the proof.
-6. Use the existing full release-check READY and BLOCKED receipts as backup tabs.
-7. End at 3:50 with live URL, repository URL, and Taskmaster label.
+1. The stage opens on the product claim and five-part provider loop.
+2. It changes to `REAL GITHUB WEBHOOK PROOF RUNNING` when `prove:live` starts.
+3. Keep the event-to-verdict execution continuous and unedited.
+4. The result screen must contain two distinct mission IDs, GitHub status IDs, the exact common
+   commit SHA, and success/failure writeback states.
+5. End with the public receipt host visible and enough time to read both verdict cards.
 
 ## Post-capture verification
 
