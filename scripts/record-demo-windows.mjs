@@ -39,7 +39,6 @@ const browser = spawn(
     `--user-data-dir=${browserProfile}`,
     '--no-first-run',
     '--disable-gpu',
-    '--disable-direct-composition',
     '--disable-extensions',
     '--disable-features=Translate,MediaRouter',
     '--window-size=1280,720',
