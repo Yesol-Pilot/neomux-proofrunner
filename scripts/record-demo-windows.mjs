@@ -86,17 +86,20 @@ if (recorder.exitCode !== null) {
   throw new Error(`FFmpeg exited before capture started with code ${recorder.exitCode}`)
 }
 
-console.log(`Pre-roll: ${preRollSeconds}s. Show the problem and architecture slide now.`)
-await delay(preRollSeconds * 1_000)
-if (!recordOnly) {
-  workflowExitCode = await runLiveWorkflow()
-  console.log(`Post-roll: ${postRollSeconds}s. Show cloud proof and the end card now.`)
-  await delay(postRollSeconds * 1_000)
-} else {
-  console.log('Record-only mode is active; press Ctrl+C when the visual walkthrough is complete.')
-  await new Promise((resolve) => recorder.once('exit', resolve))
+try {
+  console.log(`Pre-roll: ${preRollSeconds}s. Show the problem and architecture slide now.`)
+  await delay(preRollSeconds * 1_000)
+  if (!recordOnly) {
+    workflowExitCode = await runLiveWorkflow()
+    console.log(`Post-roll: ${postRollSeconds}s. Show cloud proof and the end card now.`)
+    await delay(postRollSeconds * 1_000)
+  } else {
+    console.log('Record-only mode is active; press Ctrl+C when the visual walkthrough is complete.')
+    await new Promise((resolve) => recorder.once('exit', resolve))
+  }
+} finally {
+  await stopRecorder('capture sequence complete')
 }
-await stopRecorder('capture sequence complete')
 validateCapture()
 
 if (workflowExitCode !== 0) {
@@ -105,8 +108,12 @@ if (workflowExitCode !== 0) {
 
 function runLiveWorkflow() {
   return new Promise((resolve, reject) => {
-    const command = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm'
-    const workflow = spawn(command, ['prove:live'], {
+    const usesWindowsShim = process.platform === 'win32'
+    const command = usesWindowsShim ? (process.env.ComSpec ?? 'cmd.exe') : 'pnpm'
+    const arguments_ = usesWindowsShim
+      ? ['/d', '/s', '/c', 'pnpm.cmd', 'prove:live']
+      : ['prove:live']
+    const workflow = spawn(command, arguments_, {
       cwd: packageDirectory,
       env: process.env,
       stdio: 'inherit',
