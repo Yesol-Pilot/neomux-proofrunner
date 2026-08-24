@@ -98,7 +98,7 @@ metrics.
 4. Closed the workflow with real GitHub/GitLab commit status writeback.
 5. Added public sanitized receipts that judges can click without credentials.
 6. Proved READY and BLOCKED from real GitHub push webhooks, not mocked UI state.
-7. Made the package a standalone 172 KiB Cloud Build context with its own lockfile and tooling.
+7. Made the package a standalone 188 KiB Cloud Build context with its own lockfile and tooling.
 
 ## Remaining actions in priority order
 

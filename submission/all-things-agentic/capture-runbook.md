@@ -2,14 +2,26 @@
 
 ## One-time preflight
 
-1. Publish the standalone repository and deploy policies that name its canonical `owner/repo`.
+1. Publish the standalone repository, deploy policies for its canonical `owner/repo`, then prepare
+   the clean capture checkout:
+
+   ```powershell
+   git clone https://github.com/Yesol-Pilot/neomux-proofrunner.git proofrunner-demo
+   Set-Location proofrunner-demo
+   pnpm install --frozen-lockfile
+   pnpm test
+   pnpm build
+   pnpm lint
+   pnpm format:check
+   ```
+
 2. Give the demo GitHub account temporary hook-management scope:
 
    ```powershell
    gh auth refresh -h github.com -s admin:repo_hook
    ```
 
-3. Build locally and verify `pnpm test`, `pnpm build`, `pnpm lint`, and `pnpm format:check`.
+3. Confirm `gh auth status --active -h github.com --json hosts` lists `admin:repo_hook`.
 4. Open these browser tabs, with personal navigation and notifications hidden:
    - repository commit status
    - GitHub webhook deliveries
@@ -18,7 +30,7 @@
    - Cloud Tasks queue
    - Vertex AI request/log proof
    - Firestore mission collection
-   - Cloud Build `f8da0375-a14c-4355-93a5-f908b112058e`
+   - Cloud Build `78be5f71-7c87-4665-83fc-c6ff19b1ba5f`
 5. Use a clean dedicated clone for the host. Never show `.env`, Secret Manager values, shell history,
    email, local user paths, billing data, or OAuth screens.
 
@@ -31,7 +43,8 @@ and branches in `finally`.
 ```powershell
 $env:GOOGLE_CLOUD_PROJECT = "PROJECT_ID"
 $env:GOOGLE_CLOUD_REGION = "us-central1"
-$env:GITHUB_REPOSITORY = "OWNER/STANDALONE_REPOSITORY"
+$env:GITHUB_REPOSITORY = "Yesol-Pilot/neomux-proofrunner"
+$env:PROOFRUNNER_SYNTHETIC_WEBHOOK = $null
 pnpm prove:live
 ```
 
@@ -53,7 +66,8 @@ pnpm record:demo
 List Windows recording devices with
 `ffmpeg -hide_banner -list_devices true -f dshow -i dummy`. Omit the audio variable only when
 recording narration separately. The capture script refuses synthetic webhook mode and never
-overwrites an existing video.
+overwrites an existing video. It also refuses a dirty checkout, a repository/target mismatch,
+missing build output, or a GitHub token without `admin:repo_hook`.
 
 ## Recording sequence
 

@@ -65,7 +65,7 @@ the BLOCKED receipt and highlight exit code 1.
 ## 3:35–3:58 — Cloud proof and close
 
 Visual: quick cuts of Cloud Run revision, Cloud Tasks execution, Vertex AI Gemini request,
-Firestore receipt, and Cloud Build ID `f8da0375-a14c-4355-93a5-f908b112058e`.
+Firestore receipt, and Cloud Build ID `78be5f71-7c87-4665-83fc-c6ff19b1ba5f`.
 
 > ProofRunner turns one repository event into one reproducible release decision: this commit, these
 > checks, this evidence—without waiting for a human session. In the two provider-originated proof

@@ -7,8 +7,11 @@
 - Source: https://github.com/Yesol-Pilot/neomux-proofrunner
 - Contest-period bootstrap commit: `3f6db7f43b04f0afc69721026d409c57eed2b8cf`
 - Initial complete-source commit: `dc593ee86150a51b0b673440c56076cab79bdf42`
-- Cloud Build: `f8da0375-a14c-4355-93a5-f908b112058e`
-- Image revision deployed with policy update: `proofrunner-00020-dzd`
+- Deployed source/image tag: `4db93fb42ce6a8421c62bbb33ba47450a1e0de55`
+- Current Cloud Build: `78be5f71-7c87-4665-83fc-c6ff19b1ba5f`
+- Current 100%-traffic revision: `proofrunner-00025-ltv`
+- Demo policies cover both the prior NeoMux target and the standalone contest repository.
+- Missing-signature webhook probe: HTTP `401`
 
 ## Provider-originated workflow
 

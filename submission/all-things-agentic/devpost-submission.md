@@ -51,8 +51,9 @@ steps** unless deterministic policy identifies a high-risk action.
 
 ## Verified live evidence — August 23, 2026
 
-- Cloud Build: `f8da0375-a14c-4355-93a5-f908b112058e` (standalone 172 KiB build context).
-- Cloud Run revision: `proofrunner-00020-dzd`, serving 100% of traffic in `us-central1`.
+- Cloud Build: `78be5f71-7c87-4665-83fc-c6ff19b1ba5f` (standalone package context).
+- Cloud Run revision: `proofrunner-00025-ltv`, serving 100% of traffic in `us-central1`.
+- Deployed image tag matches public source commit `4db93fb42ce6a8421c62bbb33ba47450a1e0de55`.
 - [Real GitHub-event READY receipt](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=2b58c300-48aa-5887-8727-11e1918d83b2):
   one lease attempt, exit code 0, SHA-256 evidence, GitHub `success`.
 - [Real GitHub-event BLOCKED receipt](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=4323dd14-9e33-56cc-90e3-d315b53a76a1):

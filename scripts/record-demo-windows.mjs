@@ -25,6 +25,7 @@ if (existsSync(outputPath)) {
 }
 requireCommand('ffmpeg', ['-version'])
 requireCommand('ffprobe', ['-version'])
+validateDemoEnvironment()
 mkdirSync(dirname(outputPath), { recursive: true })
 
 const ffmpegArguments = [
@@ -149,6 +150,62 @@ function requireCommand(command, arguments_) {
   if (result.status !== 0) {
     throw new Error(`${command} is required for automated capture`)
   }
+}
+
+function validateDemoEnvironment() {
+  const expectedRepository = process.env.GITHUB_REPOSITORY?.trim()
+  if (!expectedRepository) {
+    throw new Error('GITHUB_REPOSITORY is required for recorded provider proof')
+  }
+  if (!process.env.GOOGLE_CLOUD_PROJECT?.trim()) {
+    throw new Error('GOOGLE_CLOUD_PROJECT is required for recorded provider proof')
+  }
+  const actualRepository = commandOutput('gh', [
+    'repo',
+    'view',
+    '--json',
+    'nameWithOwner',
+    '--jq',
+    '.nameWithOwner'
+  ])
+  if (actualRepository.toLowerCase() !== expectedRepository.toLowerCase()) {
+    throw new Error(
+      `Run capture from a clean ${expectedRepository} clone, not ${actualRepository || 'unknown'}`
+    )
+  }
+  if (commandOutput('git', ['status', '--porcelain'])) {
+    throw new Error('Recorded provider proof requires a clean repository checkout')
+  }
+  const authentication = JSON.parse(
+    commandOutput('gh', ['auth', 'status', '--active', '-h', 'github.com', '--json', 'hosts'])
+  )
+  const activeAccount = authentication.hosts?.['github.com']?.find(
+    (account) => account.active === true && account.state === 'success'
+  )
+  const scopes = new Set(
+    String(activeAccount?.scopes ?? '')
+      .split(',')
+      .map((scope) => scope.trim())
+      .filter(Boolean)
+  )
+  if (!scopes.has('admin:repo_hook')) {
+    throw new Error('GitHub CLI requires admin:repo_hook before recorded provider proof')
+  }
+  if (!existsSync(join(packageDirectory, 'dist', 'proofrunner-host.js'))) {
+    throw new Error('Run pnpm build before starting automated capture')
+  }
+}
+
+function commandOutput(command, arguments_) {
+  const result = spawnSync(command, arguments_, {
+    cwd: packageDirectory,
+    encoding: 'utf8',
+    windowsHide: true
+  })
+  if (result.status !== 0) {
+    throw new Error(`${command} ${arguments_.join(' ')} failed`)
+  }
+  return result.stdout.trim()
 }
 
 function validateCapture() {
