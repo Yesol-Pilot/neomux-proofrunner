@@ -25,6 +25,7 @@
     "zod": "~4.4.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.59.1",
     "@types/node": "^25.9.5",
     "oxfmt": "^0.64.0",
     "oxlint": "^1.79.0",

@@ -4,13 +4,14 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { chromium } from '@playwright/test'
+
 import { createDemoCaptureStage } from './demo-capture-stage-server.mjs'
 
 const packageDirectory = fileURLToPath(new URL('../', import.meta.url))
 const durationSeconds = boundedInteger('PROOFRUNNER_DEMO_SECONDS', 239, 60, 239)
 const preRollSeconds = boundedInteger('PROOFRUNNER_DEMO_PREROLL_SECONDS', 5, 0, 30)
 const postRollSeconds = boundedInteger('PROOFRUNNER_DEMO_POSTROLL_SECONDS', 8, 0, 90)
-const audioDevice = process.env.PROOFRUNNER_DEMO_AUDIO_DEVICE?.trim()
 const recordOnly = process.env.PROOFRUNNER_DEMO_RECORD_ONLY === '1'
 const timestamp = new Date().toISOString().replaceAll(':', '-').replaceAll('.', '-')
 const outputPath =
@@ -23,96 +24,37 @@ if (process.platform !== 'win32') {
 if (process.env.PROOFRUNNER_SYNTHETIC_WEBHOOK === '1') {
   throw new Error('Recorded demos must use a real provider-originated webhook')
 }
+if (process.env.PROOFRUNNER_DEMO_AUDIO_DEVICE?.trim()) {
+  throw new Error('The privacy-isolated capture path records silent video for subtitle upload')
+}
 if (existsSync(outputPath)) {
   throw new Error(`Refusing to overwrite existing capture: ${outputPath}`)
 }
+
 requireCommand('ffmpeg', ['-version'])
 requireCommand('ffprobe', ['-version'])
 validateDemoEnvironment()
 mkdirSync(dirname(outputPath), { recursive: true })
 
 const stage = await createDemoCaptureStage()
-const browserProfile = mkdtempSync(join(tmpdir(), 'proofrunner-demo-'))
-const browser = spawn(
-  chromeExecutable(),
-  [
-    `--user-data-dir=${browserProfile}`,
-    '--no-first-run',
-    '--disable-gpu',
-    '--disable-extensions',
-    '--disable-features=Translate,MediaRouter',
-    '--window-size=1280,720',
-    `--app=${stage.url}`
-  ],
-  { stdio: 'ignore', windowsHide: false }
-)
-await delay(2_500)
-if (browser.exitCode !== null) {
-  throw new Error(`Chrome demo stage exited with code ${browser.exitCode}`)
-}
-
-const ffmpegArguments = [
-  '-hide_banner',
-  '-y',
-  '-thread_queue_size',
-  '1024',
-  '-f',
-  'gdigrab',
-  '-framerate',
-  '30',
-  '-draw_mouse',
-  '0',
-  '-i',
-  `title=${stage.title}`
-]
-if (audioDevice) {
-  ffmpegArguments.push('-thread_queue_size', '1024', '-f', 'dshow', '-i', `audio=${audioDevice}`)
-}
-ffmpegArguments.push(
-  '-c:v',
-  'libx264',
-  '-preset',
-  'veryfast',
-  '-crf',
-  '20',
-  '-pix_fmt',
-  'yuv420p',
-  ...(audioDevice ? ['-c:a', 'aac', '-b:a', '160k'] : []),
-  '-movflags',
-  '+faststart',
-  outputPath
-)
-
-console.log(`Recording isolated demo stage to ${outputPath}`)
-console.log(
-  audioDevice
-    ? `Capturing narration from "${audioDevice}"`
-    : 'No audio device configured; set PROOFRUNNER_DEMO_AUDIO_DEVICE for live narration'
-)
-const recorder = spawn('ffmpeg', ffmpegArguments, {
-  cwd: packageDirectory,
-  stdio: ['pipe', 'inherit', 'inherit'],
-  windowsHide: true
+const videoDirectory = mkdtempSync(join(tmpdir(), 'proofrunner-video-'))
+const browser = await chromium.launch({ channel: 'chrome', headless: true })
+const context = await browser.newContext({
+  recordVideo: { dir: videoDirectory, size: { height: 720, width: 1280 } },
+  viewport: { height: 720, width: 1280 }
 })
-let stopping = false
+const page = await context.newPage()
+const video = page.video()
 let workflowExitCode = 0
-const maximumTimer = setTimeout(
-  () => void stopRecorder('maximum duration reached'),
-  durationSeconds * 1_000
-)
+let sourceVideoPath
 
-process.once('SIGINT', () => void stopRecorder('operator stopped capture'))
-process.once('SIGTERM', () => void stopRecorder('capture terminated'))
-
-await delay(1_500)
-if (recorder.exitCode !== null) {
-  throw new Error(`FFmpeg exited before capture started with code ${recorder.exitCode}`)
-}
-
+console.log(`Recording privacy-isolated browser video to ${outputPath}`)
 try {
-  console.log(`Pre-roll: ${preRollSeconds}s. Show the problem and architecture slide now.`)
+  await page.goto(stage.url, { waitUntil: 'networkidle' })
   await delay(preRollSeconds * 1_000)
-  if (!recordOnly) {
+  if (recordOnly) {
+    await delay((durationSeconds - preRollSeconds) * 1_000)
+  } else {
     stage.setState({ phase: 'running' })
     const workflowResult = await runLiveWorkflow()
     workflowExitCode = workflowResult.code
@@ -120,19 +62,19 @@ try {
       throw new Error('Live proof output did not contain two provider verdicts')
     }
     stage.setState({ phase: 'results', ...workflowResult.proof })
-    console.log(`Post-roll: ${postRollSeconds}s. Show cloud proof and the end card now.`)
     await delay(postRollSeconds * 1_000)
-  } else {
-    console.log('Record-only mode is active; press Ctrl+C when the visual walkthrough is complete.')
-    await new Promise((resolve) => recorder.once('exit', resolve))
   }
 } finally {
-  await stopRecorder('capture sequence complete')
-  browser.kill()
+  await page.close()
+  await context.close()
+  await browser.close()
   await stage.close()
-  rmSync(browserProfile, { force: true, maxRetries: 5, recursive: true, retryDelay: 200 })
+  sourceVideoPath = await video.path()
 }
+
+convertCapture(sourceVideoPath, outputPath)
 validateCapture()
+rmSync(videoDirectory, { force: true, recursive: true })
 
 if (workflowExitCode !== 0) {
   throw new Error(`Live proof workflow exited with code ${workflowExitCode}`)
@@ -140,16 +82,12 @@ if (workflowExitCode !== 0) {
 
 function runLiveWorkflow() {
   return new Promise((resolve, reject) => {
-    const usesWindowsShim = process.platform === 'win32'
-    const command = usesWindowsShim ? (process.env.ComSpec ?? 'cmd.exe') : 'pnpm'
-    const arguments_ = usesWindowsShim
-      ? ['/d', '/s', '/c', 'pnpm.cmd', 'prove:live']
-      : ['prove:live']
-    const workflow = spawn(command, arguments_, {
+    const command = process.env.ComSpec ?? 'cmd.exe'
+    const workflow = spawn(command, ['/d', '/s', '/c', 'pnpm.cmd', 'prove:live'], {
       cwd: packageDirectory,
       env: process.env,
       stdio: ['ignore', 'pipe', 'pipe'],
-      windowsHide: false
+      windowsHide: true
     })
     let output = ''
     workflow.stdout.on('data', (chunk) => {
@@ -167,20 +105,31 @@ function runLiveWorkflow() {
   })
 }
 
-async function stopRecorder(reason) {
-  if (stopping) {
-    return
+function convertCapture(sourcePath, destinationPath) {
+  const result = spawnSync(
+    'ffmpeg',
+    [
+      '-hide_banner',
+      '-loglevel',
+      'error',
+      '-i',
+      sourcePath,
+      '-c:v',
+      'libx264',
+      '-crf',
+      '20',
+      '-pix_fmt',
+      'yuv420p',
+      '-movflags',
+      '+faststart',
+      destinationPath
+    ],
+    { cwd: packageDirectory, encoding: 'utf8', windowsHide: true }
+  )
+  if (result.status !== 0) {
+    throw new Error(`FFmpeg could not convert the browser recording: ${result.stderr.trim()}`)
   }
-  stopping = true
-  clearTimeout(maximumTimer)
-  console.log(`Stopping recorder: ${reason}`)
-  if (recorder.exitCode === null) {
-    recorder.stdin.write('q')
-    const forcedStop = setTimeout(() => recorder.kill(), 10_000)
-    await new Promise((resolve) => recorder.once('exit', resolve))
-    clearTimeout(forcedStop)
-  }
-  console.log(`Capture saved: ${outputPath}`)
+  console.log(`Capture saved: ${destinationPath}`)
 }
 
 function boundedInteger(name, fallback, minimum, maximum) {
@@ -219,9 +168,7 @@ function validateDemoEnvironment() {
     '.nameWithOwner'
   ])
   if (actualRepository.toLowerCase() !== expectedRepository.toLowerCase()) {
-    throw new Error(
-      `Run capture from a clean ${expectedRepository} clone, not ${actualRepository || 'unknown'}`
-    )
+    throw new Error(`Run capture from a clean ${expectedRepository} clone, not ${actualRepository}`)
   }
   if (commandOutput('git', ['status', '--porcelain'])) {
     throw new Error('Recorded provider proof requires a clean repository checkout')
@@ -246,21 +193,6 @@ function validateDemoEnvironment() {
   }
 }
 
-function chromeExecutable() {
-  const configured = process.env.PROOFRUNNER_DEMO_BROWSER?.trim()
-  const candidates = [
-    configured,
-    join(process.env.LOCALAPPDATA ?? '', 'Google', 'Chrome', 'Application', 'chrome.exe'),
-    join(process.env.PROGRAMFILES ?? '', 'Google', 'Chrome', 'Application', 'chrome.exe'),
-    join(process.env['PROGRAMFILES(X86)'] ?? '', 'Google', 'Chrome', 'Application', 'chrome.exe')
-  ].filter(Boolean)
-  const executable = candidates.find((candidate) => existsSync(candidate))
-  if (!executable) {
-    throw new Error('Chrome is required for the isolated demo capture stage')
-  }
-  return executable
-}
-
 function parseLiveProof(output) {
   const marker = '\n{\n  "serviceUrl"'
   const start = output.lastIndexOf(marker)
@@ -272,7 +204,7 @@ function parseLiveProof(output) {
     if (!proof.serviceUrl || !Array.isArray(proof.evidence) || proof.evidence.length !== 2) {
       return undefined
     }
-    return { serviceUrl: proof.serviceUrl, evidence: proof.evidence }
+    return { evidence: proof.evidence, serviceUrl: proof.serviceUrl }
   } catch {
     return undefined
   }
@@ -294,11 +226,7 @@ function validateCapture() {
   const result = spawnSync(
     'ffprobe',
     ['-v', 'error', '-show_entries', 'format=duration', '-of', 'json', outputPath],
-    {
-      cwd: packageDirectory,
-      encoding: 'utf8',
-      windowsHide: true
-    }
+    { cwd: packageDirectory, encoding: 'utf8', windowsHide: true }
   )
   if (result.status !== 0) {
     throw new Error('ffprobe could not validate the recorded video')
