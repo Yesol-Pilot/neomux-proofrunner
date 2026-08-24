@@ -27,7 +27,7 @@ submitting. A checked technical artifact cannot substitute for a personal eligib
 | Google agent framework | Direct `@google/genai` runtime dependency | Pass |
 | Google Cloud infrastructure | Cloud Run, Cloud Tasks, Firestore, Cloud Build, Artifact Registry, Secret Manager | Pass |
 | Taskmaster intercepts and completes a background workflow without humans | Real GitHub push → mission → Gemini → policy → lease → checks → status receipts | Pass |
-| Runs consistently as depicted | 25 tests, build, lint, format, live READY/BLOCKED receipts | Pass |
+| Runs consistently as depicted | Clean public clone: 25 tests, build, lint, format; real READY/BLOCKED | Pass |
 | Newly created during submission period | Public bootstrap and complete-source commits dated August 23 | Pass |
 | All pre-existing work disclosed | README, architecture, demo, and Devpost copy separate NeoMux from ProofRunner | Pass |
 | Original ownership and employer authorization | Public boundary plus unsigned private attestation template | **Blocked** |
@@ -37,10 +37,10 @@ submitting. A checked technical artifact cannot substitute for a personal eligib
 | Unique from any other entrant submission | No duplicate is documented; applicant must confirm Devpost portfolio | **Applicant action** |
 | Complete English project description | `devpost-submission.md` covers features, stack, data, challenges, and learnings | Pass |
 | Repository URL | Public `Yesol-Pilot/neomux-proofrunner` | Pass |
-| Reproducible spin-up instructions | Standalone README, lockfile, Dockerfile, Cloud Build, deploy script | Pass |
+| Reproducible spin-up instructions | Fresh public Windows clone passed install, tests, build, lint, and format | Pass |
 | Architecture diagram | Mermaid system and trust-boundary diagram | Pass |
 | Public YouTube/Vimeo demo | No uploaded video URL | **Blocked** |
-| Demo explains problem, value, and live action | Timed English script and automated real-workflow recorder exist | Pending capture |
+| Demo explains problem, value, and live action | Timed script, guarded recorder, and pre-capture live run exist | Pending capture |
 | Demo visibly proves Google Cloud backend | Cloud Run/Tasks/Vertex/Firestore/Build shot list exists | Pending capture |
 | Demo is no longer than four minutes | Recorder hard-caps capture at 239 seconds | Pending capture |
 | Demo is English or subtitled | English narration/caption script exists | Pending capture |
@@ -104,7 +104,6 @@ metrics.
 
 1. Record one continuous real GitHub-event execution and visible Google Cloud proof in ≤4 minutes.
 2. Complete and retain the applicant ownership/employer-consent attestation.
-3. Add one honest metric if available: time spent on the manual handoff or one external pilot.
-4. Upload the public video and complete the Devpost fields before August 31, 5:00 PM PT.
-5. Optional bonus only after the core submission: public build article and social post with the
+3. Upload the public video and complete the Devpost fields before August 31, 5:00 PM PT.
+4. Optional bonus only after the core submission: public build article and social post with the
    required hackathon wording/hashtag.

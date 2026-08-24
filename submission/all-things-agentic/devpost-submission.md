@@ -49,23 +49,19 @@ repository owner's approved checks?**
 After repository policy and the host daemon are configured, the release event requires **zero human
 steps** unless deterministic policy identifies a high-risk action.
 
-## Verified live evidence — August 23, 2026
+## Verified live evidence — August 24, 2026
 
 - Cloud Build: `78be5f71-7c87-4665-83fc-c6ff19b1ba5f` (standalone package context).
 - Cloud Run revision: `proofrunner-00025-ltv`, serving 100% of traffic in `us-central1`.
 - Deployed image tag matches public source commit `4db93fb42ce6a8421c62bbb33ba47450a1e0de55`.
-- [Real GitHub-event READY receipt](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=2b58c300-48aa-5887-8727-11e1918d83b2):
-  one lease attempt, exit code 0, SHA-256 evidence, GitHub `success`.
-- [Real GitHub-event BLOCKED receipt](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=4323dd14-9e33-56cc-90e3-d315b53a76a1):
-  one lease attempt, exit code 1, SHA-256 evidence, GitHub `failure`.
-- [Full release-check READY receipt](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=3aa4a1c5-3297-5417-8bcc-49ce091f131e):
-  23 tests, TypeScript build, and lint all pass with three distinct output hashes.
-- [Full release-check BLOCKED receipt](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=d9b3c974-1d99-5d9e-81f8-92e1629e1e70):
-  23 tests pass, the approved blocker fixture exits 1, and GitHub receives `failure`.
-- Both target commit `bba064fafd204956fa4a7f7b2f52033c887525b0`.
+- [Standalone real GitHub-event READY receipt](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=177ee8b7-1b5a-5c2c-85ca-ddafd4f85f48):
+  one lease attempt; tests, build, and lint pass with distinct output hashes; GitHub `success`.
+- [Standalone real GitHub-event BLOCKED receipt](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=4d77a10b-1738-5de2-86c2-9d1aec869bba):
+  one lease attempt; tests pass, the approved blocker exits 1, and GitHub receives `failure`.
+- Both target public source commit `358d909278c96603f0a9a8e6381a716a4bebdf7f`.
 - GitHub contexts `proofrunner/live-ready` and `proofrunner/live-blocked` link back to those receipts.
 - Eight test files / 25 tests, TypeScript build, Oxlint, and Oxfmt pass locally.
-- Mission creation to recorded GitHub writeback took 12.36 seconds for READY and 14.52 seconds for
+- Mission creation to recorded GitHub writeback took 25.77 seconds for READY and 21.10 seconds for
   BLOCKED. These are transparent live-run measurements, not a customer time-saving benchmark.
 
 ## How we used Google technology

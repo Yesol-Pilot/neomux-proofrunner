@@ -17,15 +17,10 @@ Live dashboard: **https://proofrunner-u4sdedturq-uc.a.run.app/**
 
 Standalone source: **https://github.com/Yesol-Pilot/neomux-proofrunner**
 
-Verified from real GitHub branch-creation push webhooks:
+Verified against the standalone repository from real GitHub branch-creation push webhooks:
 
-- [READY → GitHub success](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=2b58c300-48aa-5887-8727-11e1918d83b2)
-- [BLOCKED → GitHub failure](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=4323dd14-9e33-56cc-90e3-d315b53a76a1)
-
-Full-check signed webhook proofs:
-
-- [23 tests + build + lint → READY](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=3aa4a1c5-3297-5417-8bcc-49ce091f131e)
-- [23 tests pass + release fixture fails → BLOCKED](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=d9b3c974-1d99-5d9e-81f8-92e1629e1e70)
+- [Tests + build + lint → READY → GitHub success](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=177ee8b7-1b5a-5c2c-85ca-ddafd4f85f48)
+- [Tests pass + release fixture fails → BLOCKED → GitHub failure](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=4d77a10b-1738-5de2-86c2-9d1aec869bba)
 
 ## Why this is agentic
 
