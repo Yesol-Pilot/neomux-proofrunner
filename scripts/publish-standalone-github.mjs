@@ -9,7 +9,7 @@ const commitMessage =
   process.env.STANDALONE_COMMIT_MESSAGE ??
   "Launch ProofRunner's contest-period autonomous release auditor"
 const updateExisting = process.env.STANDALONE_UPDATE === '1'
-const excludedPrefixes = ['dist/', 'node_modules/', 'submission/modoo-startup/']
+const excludedPrefixes = ['demo-captures/', 'dist/', 'node_modules/', 'submission/modoo-startup/']
 const excludedFiles = new Set(['.env', '.DS_Store'])
 
 const existingRepository = gh(
@@ -49,16 +49,17 @@ const parentCommit = existingRef?.object.sha ?? bootstrapCommit
 const baseCommit = gh(['api', `repos/${repository}/git/commits/${parentCommit}`])
 
 const files = await repositoryFiles(packageDirectory)
-const tree = []
-for (const absolutePath of files) {
-  const path = relative(packageDirectory, absolutePath).split(sep).join('/')
-  const content = await readFile(absolutePath)
-  const blob = gh(
-    [`api`, `repos/${repository}/git/blobs`, '-X', 'POST', '--input', '-'],
-    JSON.stringify({ content: content.toString('base64'), encoding: 'base64' })
-  )
-  tree.push({ path, mode: '100644', type: 'blob', sha: blob.sha })
-}
+const tree = await Promise.all(
+  files.map(async (absolutePath) => {
+    const path = relative(packageDirectory, absolutePath).split(sep).join('/')
+    const content = await readFile(absolutePath)
+    const text = content.toString('utf8')
+    if (!Buffer.from(text, 'utf8').equals(content)) {
+      throw new Error(`Standalone publisher only accepts UTF-8 source files: ${path}`)
+    }
+    return { path, mode: '100644', type: 'blob', content: text }
+  })
+)
 
 const createdTree = gh(
   ['api', `repos/${repository}/git/trees`, '-X', 'POST', '--input', '-'],
