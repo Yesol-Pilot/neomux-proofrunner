@@ -1,7 +1,10 @@
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { createDemoCaptureStage } from './demo-capture-stage-server.mjs'
 
 const packageDirectory = fileURLToPath(new URL('../', import.meta.url))
 const durationSeconds = boundedInteger('PROOFRUNNER_DEMO_SECONDS', 239, 60, 239)
@@ -28,6 +31,25 @@ requireCommand('ffprobe', ['-version'])
 validateDemoEnvironment()
 mkdirSync(dirname(outputPath), { recursive: true })
 
+const stage = await createDemoCaptureStage()
+const browserProfile = mkdtempSync(join(tmpdir(), 'proofrunner-demo-'))
+const browser = spawn(
+  chromeExecutable(),
+  [
+    `--user-data-dir=${browserProfile}`,
+    '--no-first-run',
+    '--disable-extensions',
+    '--disable-features=Translate,MediaRouter',
+    '--window-size=1280,720',
+    `--app=${stage.url}`
+  ],
+  { stdio: 'ignore', windowsHide: false }
+)
+await delay(2_500)
+if (browser.exitCode !== null) {
+  throw new Error(`Chrome demo stage exited with code ${browser.exitCode}`)
+}
+
 const ffmpegArguments = [
   '-hide_banner',
   '-y',
@@ -38,9 +60,9 @@ const ffmpegArguments = [
   '-framerate',
   '30',
   '-draw_mouse',
-  '1',
+  '0',
   '-i',
-  'desktop'
+  `title=${stage.title}`
 ]
 if (audioDevice) {
   ffmpegArguments.push('-thread_queue_size', '1024', '-f', 'dshow', '-i', `audio=${audioDevice}`)
@@ -60,7 +82,7 @@ ffmpegArguments.push(
   outputPath
 )
 
-console.log(`Recording desktop to ${outputPath}`)
+console.log(`Recording isolated demo stage to ${outputPath}`)
 console.log(
   audioDevice
     ? `Capturing narration from "${audioDevice}"`
@@ -90,7 +112,13 @@ try {
   console.log(`Pre-roll: ${preRollSeconds}s. Show the problem and architecture slide now.`)
   await delay(preRollSeconds * 1_000)
   if (!recordOnly) {
-    workflowExitCode = await runLiveWorkflow()
+    stage.setState({ phase: 'running' })
+    const workflowResult = await runLiveWorkflow()
+    workflowExitCode = workflowResult.code
+    if (!workflowResult.proof) {
+      throw new Error('Live proof output did not contain two provider verdicts')
+    }
+    stage.setState({ phase: 'results', ...workflowResult.proof })
     console.log(`Post-roll: ${postRollSeconds}s. Show cloud proof and the end card now.`)
     await delay(postRollSeconds * 1_000)
   } else {
@@ -99,6 +127,9 @@ try {
   }
 } finally {
   await stopRecorder('capture sequence complete')
+  browser.kill()
+  await stage.close()
+  rmSync(browserProfile, { force: true, maxRetries: 5, recursive: true, retryDelay: 200 })
 }
 validateCapture()
 
@@ -116,11 +147,22 @@ function runLiveWorkflow() {
     const workflow = spawn(command, arguments_, {
       cwd: packageDirectory,
       env: process.env,
-      stdio: 'inherit',
+      stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: false
     })
+    let output = ''
+    workflow.stdout.on('data', (chunk) => {
+      output += chunk
+      process.stdout.write(chunk)
+    })
+    workflow.stderr.on('data', (chunk) => process.stderr.write(chunk))
     workflow.once('error', reject)
-    workflow.once('exit', (code) => resolve(code ?? 1))
+    workflow.once('exit', (code) =>
+      resolve({
+        code: code ?? 1,
+        proof: parseLiveProof(output)
+      })
+    )
   })
 }
 
@@ -200,6 +242,38 @@ function validateDemoEnvironment() {
   }
   if (!existsSync(join(packageDirectory, 'dist', 'proofrunner-host.js'))) {
     throw new Error('Run pnpm build before starting automated capture')
+  }
+}
+
+function chromeExecutable() {
+  const configured = process.env.PROOFRUNNER_DEMO_BROWSER?.trim()
+  const candidates = [
+    configured,
+    join(process.env.LOCALAPPDATA ?? '', 'Google', 'Chrome', 'Application', 'chrome.exe'),
+    join(process.env.PROGRAMFILES ?? '', 'Google', 'Chrome', 'Application', 'chrome.exe'),
+    join(process.env['PROGRAMFILES(X86)'] ?? '', 'Google', 'Chrome', 'Application', 'chrome.exe')
+  ].filter(Boolean)
+  const executable = candidates.find((candidate) => existsSync(candidate))
+  if (!executable) {
+    throw new Error('Chrome is required for the isolated demo capture stage')
+  }
+  return executable
+}
+
+function parseLiveProof(output) {
+  const marker = '\n{\n  "serviceUrl"'
+  const start = output.lastIndexOf(marker)
+  if (start < 0) {
+    return undefined
+  }
+  try {
+    const proof = JSON.parse(output.slice(start + 1).trim())
+    if (!proof.serviceUrl || !Array.isArray(proof.evidence) || proof.evidence.length !== 2) {
+      return undefined
+    }
+    return { serviceUrl: proof.serviceUrl, evidence: proof.evidence }
+  } catch {
+    return undefined
   }
 }
 
