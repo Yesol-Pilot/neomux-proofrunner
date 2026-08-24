@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 const packageDirectory = fileURLToPath(new URL('../', import.meta.url))
 const durationSeconds = boundedInteger('PROOFRUNNER_DEMO_SECONDS', 239, 60, 239)
 const preRollSeconds = boundedInteger('PROOFRUNNER_DEMO_PREROLL_SECONDS', 5, 0, 30)
-const postRollSeconds = boundedInteger('PROOFRUNNER_DEMO_POSTROLL_SECONDS', 8, 0, 30)
+const postRollSeconds = boundedInteger('PROOFRUNNER_DEMO_POSTROLL_SECONDS', 8, 0, 90)
 const audioDevice = process.env.PROOFRUNNER_DEMO_AUDIO_DEVICE?.trim()
 const recordOnly = process.env.PROOFRUNNER_DEMO_RECORD_ONLY === '1'
 const timestamp = new Date().toISOString().replaceAll(':', '-').replaceAll('.', '-')
