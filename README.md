@@ -19,8 +19,8 @@ Standalone source: **https://github.com/Yesol-Pilot/neomux-proofrunner**
 
 Verified against the standalone repository from real GitHub branch-creation push webhooks:
 
-- [Tests + build + lint → READY → GitHub success](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=177ee8b7-1b5a-5c2c-85ca-ddafd4f85f48)
-- [Tests pass + release fixture fails → BLOCKED → GitHub failure](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=4d77a10b-1738-5de2-86c2-9d1aec869bba)
+- [Tests + build + lint → READY → GitHub success](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=5ff47f60-d9b2-5fb3-bb25-eca495fe15bb)
+- [Tests pass + release fixture fails → BLOCKED → GitHub failure](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=52a86775-0e2a-5759-afb6-9e4147a3fd64)
 
 ## Why this is agentic
 

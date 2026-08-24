@@ -20,13 +20,15 @@ branches were removed after verification.
 
 | Verdict | Public receipt                                                                                         | GitHub status ID | What it proves                                                                           |
 | ------- | ------------------------------------------------------------------------------------------------------ | ---------------: | ---------------------------------------------------------------------------------------- |
-| READY   | [177ee8b7…](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=177ee8b7-1b5a-5c2c-85ca-ddafd4f85f48) |    `52752791715` | Standalone commit, real delivery, planning/lease, three checks, GitHub success writeback |
-| BLOCKED | [4d77a10b…](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=4d77a10b-1738-5de2-86c2-9d1aec869bba) |    `52752800504` | Standalone commit, real delivery, passing tests, blocker, GitHub failure writeback       |
+| READY   | [5ff47f60…](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=5ff47f60-d9b2-5fb3-bb25-eca495fe15bb) |    `52769242844` | Standalone commit, real delivery, planning/lease, three checks, GitHub success writeback |
+| BLOCKED | [52a86775…](https://proofrunner-u4sdedturq-uc.a.run.app/?mission=52a86775-0e2a-5759-afb6-9e4147a3fd64) |    `52769272626` | Standalone commit, real delivery, passing tests, blocker, GitHub failure writeback       |
 
 Measured from each public receipt's `createdAt` to its recorded provider writeback:
 
-- READY: 25.77 seconds
-- BLOCKED: 21.10 seconds
+- READY: 47.84 seconds
+- BLOCKED: 29.59 seconds
+
+Both receipts target public source commit `797104f836f2534806eba96d7ddb73467a93bd97`.
 
 These are two live-proof latency measurements, not a throughput benchmark or customer time-saving
 claim.

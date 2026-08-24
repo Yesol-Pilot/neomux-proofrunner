@@ -69,7 +69,7 @@ Firestore receipt, and Cloud Build ID `78be5f71-7c87-4665-83fc-c6ff19b1ba5f`.
 
 > ProofRunner turns one repository event into one reproducible release decision: this commit, these
 > checks, this evidence—without waiting for a human session. In the two provider-originated proof
-> runs against the standalone repository, GitHub writeback was recorded in 25.77 and 21.10 seconds.
+> runs against the standalone repository, GitHub writeback was recorded in 47.84 and 29.59 seconds.
 
 End card: live URL, repository URL, Taskmaster track.
 
